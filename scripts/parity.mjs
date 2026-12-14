@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
 import {readFileSync} from 'node:fs'
 import {inspect} from '../site/validate.mjs'
+
+// The page script must parse before any parity claim means anything.
+execFileSync(process.execPath, ['--check', 'site/app.js'])
 
 const read = name => JSON.parse(readFileSync('site/data/' + name + '.json'))
 const plan = read('plan')

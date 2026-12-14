@@ -102,7 +102,7 @@ function evidence(x, record, issue) {
   const title = issue ? labels[issue.rule] : 'No finding'
   const field = issue ? '.' + issue.field : ''
   const explain = issue ? issue.field === 'subject' && type === 'MedicationRequest'
-    ? 'The prescription has no subject. The recipient can't tell who the order is for.'
+    ? "The prescription has no subject. The recipient can't tell who the order is for."
     : issue.expected : !row ? 'The server advertised support for the planned searches.'
     : isPublic() ? 'The server returned a count for the synthetic ID. The reply contained no records.'
     : 'This record passed the checks that applied to it. You can change the JSON in Edit record.'
