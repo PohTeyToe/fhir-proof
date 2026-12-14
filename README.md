@@ -14,6 +14,16 @@ Choose **Back to Creek**, then **Approve Creek**. The jay carries the slip past 
 
 To reproduce the three ID decisions, run `mvn -B -ntp -Dtest=PrescriptionTest test` and `node scripts/prescription.mjs`. The second command also compares every saved answer with the raw transcripts. [Run the lab](#run-the-lab) to regenerate the export and compare all 34 prescription cases with Spring Boot.
 
+## Which definition does Patient?identifier use?
+
+[Venuiti’s case study](https://venuitihealth.com/venuiti-cafex-implementation/) prompted the question. I checked only Canada Health Infoway’s public CA:FeX files. I didn’t test Venuiti’s server.
+
+On December 14, 2026, I checked 2.0.0, 2.1.0-DFT-Ballot, 2.2.0-DFT and 2.2.0-DFT-Ballot. In each package, the server CapabilityStatement requires Patient search by identifier. No resource in that package defines the exact URL it cites. HL7’s R4 validator reports this as information. It reports four missing [SearchParameter.status fields](https://hl7.org/fhir/R4/searchparameter-definitions.html#SearchParameter.status) as errors.
+
+Two separate checks found one extra h in the DiagnosticReport category URL per package and five differences between the declared reference search type and the [R4 field types](https://hl7.org/fhir/R4/composition-definitions.html). The checker reads the seven published Bundle paths. It doesn’t run a general FHIRPath engine. The patient filter keeps the subject Reference, and the next step in the patient-identifier path selects [Reference.identifier](https://hl7.org/fhir/R4/references-definitions.html#Reference.identifier). Author and patient both yield References.
+
+Run `node scripts/cafex.mjs` with Node 22+, tar and Java 21+ to download the pinned packages and HL7 validator 7.0.10. It loads each package as an implementation guide with terminology service calls off, checks the 12 files shown and writes [compact reports and browser inputs](site/data/cafex). The validator caches dependencies in your FHIR package cache. Report times vary. Use `node scripts/cafex.mjs --replay` to download the packages and reuse the recorded reports. The browser runs [the same checks](site/cafex.mjs) on the saved fields and URL index. Source locations refer to the original archive, with line and column for single-line ballots.
+
 ## Where the prescription came from
 
 [Venuiti’s public ePrescription example](https://venuitihealth.com/eprescribing/#e-prescribing-canada) shows e-Rx #A4-90217 with a name on the Patient line. Venuiti describes [structured delivery to a pharmacy](https://venuitihealth.com/eprescribing/#patient-safety), [Canada Health Infoway standards](https://venuitihealth.com/eprescribing/#canadian-health-standards) and [side-by-side conformance testing](https://venuitihealth.com/conformance-tooling/).

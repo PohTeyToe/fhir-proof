@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {readFileSync} from 'node:fs'
 import {inspect} from '../site/validate.mjs'
+import {inspect as checkPackage, member} from '../site/cafex.mjs'
 
 // The page script must parse before any parity claim means anything.
 execFileSync(process.execPath, ['scripts/assets.mjs'], {stdio:'inherit'})
@@ -31,3 +32,28 @@ for (const name of ['clean', 'planted', 'public']) {
   }
 }
 console.log('Browser and Java agree on all findings and counts across', total, 'records and envelopes.')
+
+// The public packages all exhibit the same four findings. Change each input
+// independently so a fixed verdict can't pass just by matching the recordings.
+const {packages,r4} = read('cafex/checks')
+for (const [version,pkg] of Object.entries(packages)) {
+  const check = () => checkPackage(pkg,r4)
+  const result = check()
+  assert.ok(result.required && !result.matches && result.typo,version)
+  assert.equal(result.missing.length,4)
+  assert.deepEqual(result.mismatches.map(p => p.path).sort(),[
+    'Composition.category','Composition.date','Composition.status','Composition.type','Reference.identifier'
+  ])
+  pkg.paths.push(member(pkg.identifier.at(-1)).definition.slice(pkg.base.length))
+  assert.equal(check().matches,1)
+  pkg.identifier[0].text = pkg.identifier[0].text.replace('SHALL','MAY')
+  assert.equal(check().required,false)
+  pkg.category.text = pkg.category.text.replace('hhttp:','http:')
+  assert.equal(check().typo,false)
+  pkg.names[0].fields.push('status')
+  assert.equal(check().missing.length,3)
+  const expression = result.mismatches.find(p => p.path === 'Reference.identifier').lines[2]
+  expression.text = expression.text.replace('.identifier','')
+  assert.equal(check().mismatches.length,4)
+}
+console.log('CA:FeX excerpts and changed inputs passed in', Object.keys(packages).length, 'packages.')

@@ -29,6 +29,57 @@ async function changed(page, a, b) {
   }, [a.toString('base64'), b.toString('base64')])
 }
 
+async function checkPackages(page) {
+  const section = page.locator('#cafex')
+  const q = selector => section.locator(selector)
+  const text = selector => q(selector).innerText()
+  const fits = async () => assert.ok(await section.evaluate(el =>
+    document.documentElement.scrollWidth <= innerWidth && el.scrollWidth <= el.clientWidth))
+  assert.equal(await q('time').getAttribute('datetime'), '2026-12-14')
+  assert.match(await text('.scope'), /didn’t test Venuiti’s server/)
+  assert.equal(await q('#versions button').count(), 4)
+  await q('#identifierCheck summary').click()
+  assert.ok(await q('#identifierCheck code').isHidden())
+  for (const row of ['identifier','category','status','composition'])
+    await q('#' + row + 'Check summary').click()
+  for (const [version,count] of [['2.1.0-DFT-Ballot',13],['2.2.0-DFT',27],['2.2.0-DFT-Ballot',27],['2.0.0',13]]) {
+    await section.getByRole('button',{name:version,exact:true}).click()
+    assert.equal(await text('#versions [aria-pressed=true]'),version)
+    assert.equal(await text('#lookup'),version + ' · 0 matches in ' + count + ' saved URLs')
+    const ballot = version.endsWith('Ballot')
+    assert.equal(await text('#identifierCheck code span:nth-child(5)'),ballot ? '1:49465' : '2500')
+    assert.match(await text('#identifierCheck code'),/SHALL[\s\S]*identifier[\s\S]*cafex-patient-identifier/)
+    assert.match(await text('#identifierCheck samp'),/Information - A definition could not be found for Canonical URL/)
+    assert.equal(await text('#categoryCheck code span:first-child'),ballot ? '1:21353' : '1089')
+    assert.match(await text('#categoryCheck code'),/hhttp:\/\/hl7\.org/)
+    assert.match(await text('#statusCheck samp'),/Error - SearchParameter.status: minimum required = 1, but only found 0/)
+    assert.match(await text('#compositionCheck summary'),/^5 of 7/)
+    assert.equal(await q('#rawReport').getAttribute('href'),'./data/cafex/' + version + '.txt')
+    assert.equal(await q('#packageSource').getAttribute('href'),'https://packages.simplifier.net/ca.infoway.io.cafex/' + version)
+    for (const source of await q('.evidence a').all())
+      assert.equal(await source.getAttribute('href'),'https://simplifier.net/packages/ca.infoway.io.cafex/' +
+        version + '/files/package/' + (await source.innerText()).split(' ')[0] + '#json')
+    await fits()
+  }
+  for (const key of ['patient-family','patient-given','patient-name','practitioner-name']) {
+    await q('#nameParam').selectOption('cafex-' + key + '.json')
+    assert.ok((await text('#statusCheck code')).includes('"cafex-' + key + '"'))
+    await fits()
+  }
+  for (const [key,type] of Object.entries({category:'CodeableConcept', date:'dateTime', type:'CodeableConcept',
+    status:'code', author:'Reference', patient:'Reference', 'patient-identifier':'Identifier'})) {
+    await q('#pathParam').selectOption('cafex-bundle-composition-' + key + '.json')
+    assert.ok((await text('#compositionCheck .evidence a')).includes('composition-' + key + '.json'))
+    assert.ok((await text('#pathType')).includes('has type ' + type + '.'))
+    assert.equal((await text('#pathType')).includes('This one matches'),type === 'Reference')
+    await fits()
+  }
+  await section.getByRole('button',{name:'2.2.0-DFT-Ballot'}).click()
+  assert.match(await text('#compositionCheck code'),/subject\.where\(resolve\(\) is Patient\)\.identifier/)
+  assert.match(await text('#statusCheck code'),/cafex-practitioner-name/)
+  await fits()
+}
+
 async function exercise(browser, width, height) {
   const page = await browser.newPage({viewport:{width,height}})
   page.setDefaultTimeout(8000)
@@ -218,6 +269,7 @@ async function exercise(browser, width, height) {
   await click('#reset')
   await click('#method summary')
   await fits()
+  await checkPackages(page)
   assert.deepEqual(requests, [])
   await page.emulateMedia({reducedMotion:'reduce'})
   await sample('Group', 'R4 Pass · CA Fail')
