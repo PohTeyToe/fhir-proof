@@ -50,6 +50,20 @@ class PrescriptionTest {
         assertThrows(IllegalArgumentException.class, () -> Corrections.verify(fabricated, cases));
     }
 
+    @Test void onlyTheKeyDistinguishesCreekFromFrostButJavaRejectsBirch() {
+        var callback = Corrections.examples("heldout")[3];
+        var examples = new Corrections.Example[] {callback};
+        assertEquals("Patient/creek", callback.expected());
+        for (String ref : List.of("Patient/creek", "Patient/frost", "Patient/birch")) {
+            var test = new Corrections.Transcript("test", Planner.SYSTEM, Corrections.prompt(examples),
+                JSON.writeValueAsString(List.of(new Corrections.Suggestion(ref, "ID test"))));
+            if (ref.equals("Patient/birch"))
+                assertThrows(IllegalArgumentException.class, () -> Corrections.verify(test, examples));
+            else
+                assertEquals(ref, Corrections.verify(test, examples)[0].reference());
+        }
+    }
+
     @Test void usesInstructionsAndRolesButAbstainsOnConflicts() {
         assertEquals("Patient/p", Corrections.byContext("Patient/p, confirmed as Patient/p."));
         assertEquals("Patient/q", Corrections.byContext("Patient/p is the contact. Use Patient/q."));

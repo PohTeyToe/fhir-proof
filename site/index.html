@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Rx Relay · Can the pharmacy verify the chart?</title>
-  <meta name="description" content="Try a name, a Patient link or a Group in a fictional e-prescription. Compare the FHIR R4 subject check with the Canadian Baseline draft.">
+  <title>Rx Relay · Two charts. One Rx. Claude chose Creek.</title>
+  <meta name="description" content="Review Claude’s recorded choice, try a wrong chart against the Java ID check and decide whether to send a fictional prescription.">
   <link rel="icon" href="rx.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=281b96fc49a5">
-  <script type="module" src="app.js?v=c32e00bf5289"></script>
+  <link rel="stylesheet" href="style.css?v=a0f02e82318e">
+  <script type="module" src="app.js?v=115d1d0c3ce9"></script>
 </head>
 <body>
   <header class="wrap">
@@ -20,29 +20,29 @@
     <div id="load" role="status">Loading prescription…</div>
     <noscript>This checker needs JavaScript.</noscript>
     <div id="lab" hidden>
-      <section class="hero" aria-label="Test a prescription">
+      <section class="hero" aria-label="Review a fictional prescription">
         <div class="wrap intro">
           <a class="artifact" href="https://venuitihealth.com/eprescribing/#e-prescribing-canada" target="_blank" rel="noreferrer">Venuiti’s sample e-Rx <span id="slip"></span> ↗</a>
-          <h1></h1>
-          <p class="lede"></p>
-          <div class="choices" role="group" aria-label="Replace the subject">
-            <button value="Name"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M5 16q4-6 8 0m2-6h4m-4 4h3"/></svg>Name only</button>
-            <button value="Patient"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2q0-6 8-6t8 6v2"/></svg>Patient</button>
-            <button value="Group"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.8"/><path d="M2 21v-2q0-6 7-6t7 6v2M16 4a3.5 3.5 0 0 1 0 7m2 3q4 1 4 5v2"/></svg>Group</button>
-            <button value="Missing"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>Missing</button>
-          </div>
+          <h1 aria-live="polite"></h1>
+          <p class="lede"><b>Clerk’s note</b> “<span id="callback"></span>”</p>
           <div class="gates">
-            <div class="gate" id="base">
-              <a class="source" id="baseSource" target="_blank" rel="noreferrer">FHIR <span data-release></span> ↗</a>
-              <div><span class="signal" aria-hidden="true"></span><b></b></div>
+            <div class="gate">
+              <a class="source" id="proposalSource" target="_blank" rel="noreferrer"></a>
+              <div><b id="proposal"></b></div>
             </div>
             <span class="arrow" aria-hidden="true">→</span>
-            <div class="gate" id="ca">
-              <a class="source" id="caSource" target="_blank" rel="noreferrer">CA Baseline <span id="draft"></span> ↗</a>
+            <div class="gate" id="idCheck">
+              <a class="source" href="https://github.com/PohTeyToe/fhir-proof/blob/main/src/main/java/dev/fhirproof/Corrections.java#L65-L79" target="_blank" rel="noreferrer">Java · ID check ↗</a>
               <div><span class="signal" aria-hidden="true"></span><b></b></div>
             </div>
           </div>
-          <small><span id="origin"></span> · Selected checks only</small>
+          <div class="choices review" role="group" aria-label="Review the proposed chart">
+            <button id="approve"><svg viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg><span>Approve Creek</span></button>
+            <button id="frost">Test Frost</button>
+            <button id="birch">Test Birch</button>
+            <a href="#record" id="viewOrder">See the JSON ↓</a>
+          </div>
+          <small>Fictional demo. Venuiti and DevStaff weren’t involved.</small>
         </div>
         <div class="scene" id="scene" aria-label="Illustrated prescription delivery">
           <img id="clouds" src="clouds.svg" alt="">
@@ -72,7 +72,7 @@
           <div class="chapter">
             <div>
               <p class="kicker">At the pharmacy counter</p>
-              <h2 id="noteTitle">Whose prescription is it?</h2>
+              <h2 id="noteTitle">When should Claude leave it blank?</h2>
             </div>
             <button id="write" class="outline"><svg viewBox="0 0 24 24"><path d="m4 15 12-12 5 5-12 12-6 1zM14 5l5 5"/></svg><span>Write a note</span></button>
           </div>
@@ -86,7 +86,7 @@
                 </div>
                 <blockquote id="note"></blockquote>
                 <div id="compose" hidden>
-                  <label for="own">Invent a note with chart IDs like Patient/fern. No real data.</label>
+                  <label for="own">Invent a note with IDs like Patient/fern. No real data.<br>Only the local rule reads what you type. No Claude call.</label>
                   <textarea id="own" rows="3" maxlength="400" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Use Patient/fern. Patient/maple is the parent."></textarea>
                   <button id="adapt">Start with this clerk’s note</button>
                 </div>
@@ -114,7 +114,7 @@
                   <div id="compare"><span>Context rule <b id="rule"></b></span><span>Answer key <b id="expected"></b></span></div>
                   <samp id="diff"></samp>
                   <div class="actions">
-                    <button class="primary" id="apply">Apply to sample</button>
+                    <button class="primary" id="apply">Approve chart</button>
                     <button class="outline" id="undo">Undo</button>
                     <a href="#record" id="inspect">See the JSON ↓</a>
                     <button id="another">Next note →</button>
@@ -123,7 +123,7 @@
                 </div>
                 <div id="local" hidden>
                   <h3>Try the context rule</h3>
-                  <p>It looks for instructions and rules out contacts. It can pick the wrong person. Your note stays here. No AI call or chart change.</p>
+                  <p>It looks for instructions and rules out contacts. It can pick the wrong person. Your draft stays in this tab and can’t change the chart.</p>
                   <output id="localResult" for="own"></output>
                 </div>
               </div>
@@ -154,8 +154,14 @@
       <section id="record" aria-labelledby="recordTitle">
         <div class="wrap">
           <div class="chapter">
-            <div><p class="kicker">Inside the prescription</p><h2 id="recordTitle">What would stop this order?</h2></div>
+            <div><p class="kicker">Inside the prescription</p><h2 id="recordTitle">Which references pass both checks?</h2></div>
             <button id="break" class="outline">Try a bad status <span aria-hidden="true">↘</span></button>
+          </div>
+          <div class="choices subjects" role="group" aria-label="Replace the subject">
+            <button value="Name"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M5 16q4-6 8 0m2-6h4m-4 4h3"/></svg>Name only</button>
+            <button value="Patient"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2q0-6 8-6t8 6v2"/></svg>Patient</button>
+            <button value="Group"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.8"/><path d="M2 21v-2q0-6 7-6t7 6v2M16 4a3.5 3.5 0 0 1 0 7m2 3q4 1 4 5v2"/></svg>Group</button>
+            <button value="Missing"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>Missing</button>
           </div>
           <div class="work">
             <div class="editor">
@@ -169,8 +175,8 @@
                 <div class="bar"><h3>Check slip</h3><span>Selected rules only</span></div>
                 <output id="summary" class="sr"></output>
                 <div class="stamps">
-                  <div>FHIR <span data-release></span><strong id="r4Mark"></strong></div>
-                  <div>CA Baseline draft<strong id="caMark"></strong></div>
+                  <div><a id="baseSource" target="_blank" rel="noreferrer">FHIR <span data-release></span> ↗</a><strong id="r4Mark"></strong></div>
+                  <div><a id="caSource" target="_blank" rel="noreferrer">CA Baseline <span id="draft"></span> ↗</a><strong id="caMark"></strong></div>
                 </div>
                 <div class="field"><span id="subjectField"></span><code id="reference"></code></div>
                 <p id="why" role="status"></p>
@@ -187,10 +193,12 @@
           <div>
             <p class="kicker">Behind the counter</p>
             <h2 id="methodTitle">How I built Rx Relay</h2>
-            <p>I built this Java service solo, with AI agents as my dev team. I gave Claude the messy notes and kept the rules in code.</p>
+            <p>I built this Spring Boot service with AI agents. Both charts appear in the clerk’s note. Only Creek came first. That’s the part I asked Claude to read.</p>
             <dl>
               <div><dt><a href="https://github.com/PohTeyToe/fhir-proof/blob/main/src/main/java/dev/fhirproof/Corrections.java">Spring AI ↗</a></dt>
-                <dd>Claude reads the fictional notes in a separate run. Java rejects a proposed chart ID if it’s missing from that note. This page replays the saved answers.</dd></div>
+                <dd>Claude reads the fictional notes in a separate run. Java rejects any proposed chart ID missing from its note. This page replays the saved answers and runs the same ID check locally.</dd></div>
+              <div><dt><a href="https://github.com/PohTeyToe/fhir-proof/blob/main/bench/heldout.json">Note 4 ↗</a></dt>
+                <dd>I added Frost and Birch as test proposals. Frost passes the ID check but disagrees with the answer key. Birch never appears in the note. Only a recorded choice that matches the key can go to you for approval.</dd></div>
               <div><dt><a href="https://github.com/PohTeyToe/fhir-proof/blob/main/src/main/java/dev/fhirproof/Prescription.java">Spring Boot ↗</a></dt>
                 <dd>Java checks the order against FHIR rules and the draft’s Patient restriction. The browser checks edits locally. <a href="https://github.com/PohTeyToe/fhir-proof/blob/main/scripts/prescription.mjs">Compare both on 34 cases ↗</a></dd></div>
             </dl>

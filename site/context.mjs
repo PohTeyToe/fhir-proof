@@ -22,12 +22,18 @@ export function byContext(note) {
   return candidates.size === 1 ? [...candidates][0] : null
 }
 
+export const inNote = (note, ref) => new Set(note.match(mention)).has(ref)
+
+export function canApprove(row) {
+  const ref = row.suggestion.reference
+  return !!ref && ref === row.expected && inNote(row.note, ref)
+}
+
 export function verifySet({notes, matched}) {
   let model = 0, rule = 0
   for (const row of notes) {
-    const refs = new Set(row.note.match(mention))
     for (const ref of [row.suggestion.reference, row.expected]) {
-      if (ref !== null && !refs.has(ref)) throw Error('Missing chart in note')
+      if (ref !== null && !inNote(row.note, ref)) throw Error('Missing chart in note')
     }
     if (byContext(row.note) !== row.rule) throw Error('Context rule mismatch')
     if (row.rule === row.expected) rule++

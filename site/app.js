@@ -1,26 +1,14 @@
-import {counter} from './counter.mjs?v=1db754bb0f64'
-import {route, animate} from './scene.mjs?v=3e19173fd276'
+import {counter, short} from './counter.mjs?v=eff35a8653e8'
+import {canApprove, inNote} from './context.mjs?v=2546ec8b4f5a'
+import {route, animate} from './scene.mjs?v=025935035ec3'
 import {check, target} from './prescription.mjs?v=1449e7f45ebd'
 
 const el = id => document.getElementById(id)
 const editor = el('json')
-const choices = [...document.querySelectorAll('.choices button')]
+const choices = [...document.querySelectorAll('.subjects button')]
 const status = {pass:'Pass', fail:'Fail', unknown:'Unverified'}
 const render = value => JSON.stringify(value, null, 2)
 let data, lab, record, sample, before, syncCounter
-
-const stories = {
-  Name: ['A name alone leaves', 'the chart ', 'unverified.',
-    'Venuiti’s slip shows a name. I used a fictional one here. Choose Patient to add a chart link.'],
-  Patient: ['One chart link', 'clears ', 'both checks.',
-    'This order points to one Patient. Both R4 and the Canadian draft allow that type of reference.'],
-  Group: ['A group passes R4', 'but ', 'fails the draft.',
-    'R4 allows a group. The Canadian Baseline draft requires a Patient, so the gate stays shut.'],
-  Missing: ['No subject means', 'the order ', 'stops.',
-    'Both checks require a subject. Choose Patient to restore the link to an individual chart.'],
-  Custom: ['Your prescription,', 'checked ', 'locally.',
-    'The two checks use the JSON in the editor. Choose a sample subject to replace just that field.']
-}
 
 function node(tag, text) {
   const n = document.createElement(tag)
@@ -28,11 +16,64 @@ function node(tag, text) {
   return n
 }
 
-function gate(id, result) {
-  const g = el(id)
-  g.dataset.state = result
-  g.querySelector('b').textContent = status[result]
-  g.querySelector('.signal').textContent = {pass:'✓', fail:'×', unknown:'?'}[result]
+// The two test proposals never replace Claude's recording or enter the order.
+function review(testRef) {
+  const row = before?.row ?? lab.heldout.notes[3]
+  const ref = testRef || row.suggestion.reference
+  const name = short(ref)
+  const found = inNote(row.note, ref)
+  const stop = before ? 'delivered' : !found ? 'blocked' : ref !== row.expected ? 'hold' : 'review'
+  const [lead, line, accent] = {
+    review: ['Two charts. One Rx.', 'Claude chose ', name + '.'],
+    hold: [name + ' is in the note.', 'It’s the ', 'wrong chart.'],
+    blocked: ['Java blocked ' + name + '.', 'It’s ', 'not in the note.'],
+    delivered: ['You approved ' + name + '.', 'Rx ', 'delivered.']
+  }[stop]
+  document.querySelector('h1').replaceChildren(lead, node('br',''), line, node('em',accent))
+  const parts = row.note.split(ref)
+  const note = el('callback')
+  note.replaceChildren(parts[0])
+  for (const part of parts.slice(1)) {
+    const mark = node('mark', ref)
+    mark.dataset.chosen = 'true'
+    note.append(mark, part)
+  }
+  const source = el('proposalSource')
+  const set = lab.original.notes.includes(row) ? lab.original : lab.heldout
+  source.textContent = testRef ? 'Test proposal ↗' : 'Claude · recording ↗'
+  source.href = 'https://github.com/PohTeyToe/fhir-proof/blob/main/' + (testRef
+    ? 'src/test/java/dev/fhirproof/PrescriptionTest.java' : 'bench/' + set.transcript)
+  el('proposal').textContent = name
+  el('idCheck').dataset.state = found ? 'pass' : 'fail'
+  el('idCheck').querySelector('b').textContent = found ? 'In note' : 'ID absent'
+  el('idCheck').querySelector('.signal').textContent = found ? '✓' : '×'
+  const action = el('approve')
+  action.querySelector('span').textContent = before ? 'Undo approval' : testRef ? 'Back to Creek' : 'Approve Creek'
+  action.disabled = !before && !sample && !testRef
+  action.dataset.mode = before ? 'undo' : testRef ? 'back' : 'approve'
+  action.onclick = before ? undo : testRef ? () => review() : () => approve(row)
+  for (const id of ['frost','birch']) {
+    el(id).hidden = !!before || !sample
+    el(id).setAttribute('aria-pressed', String(testRef === 'Patient/' + id))
+  }
+  el('viewOrder').hidden = !!sample
+  el('viewOrder').textContent = before ? 'See the JSON ↓' : 'Reset in editor ↓'
+  route(stop)
+}
+
+function approve(row) {
+  if (!sample || !canApprove(row)) return
+  before = {sample, row}
+  setRecord({...record, subject:{reference:row.suggestion.reference}})
+}
+
+function reset(key = 'Group') {
+  before = null
+  setRecord(structuredClone(lab.samples[key].record),key)
+}
+
+function undo() {
+  reset(before.sample)
 }
 
 function issueText({field,rule}) {
@@ -123,11 +164,6 @@ function evidence({field, rule}, first) {
 
 function draw(result, error = '') {
   const {r4,ca,issues} = result
-  const [lead, line, accent, hint] = stories[sample || (before ? 'Patient' : 'Custom')]
-  document.querySelector('h1').replaceChildren(lead, node('br',''), line, node('em',accent))
-  document.querySelector('.lede').textContent = hint
-  gate('base', r4)
-  gate('ca', ca)
   for (const [id,key] of [['r4Mark',r4],['caMark',ca]]) {
     const mark = el(id)
     if (mark.dataset.state === key) continue
@@ -141,7 +177,6 @@ function draw(result, error = '') {
   let message = ca === 'pass' ? 'The subject points to a Patient.' : 'This record goes beyond the checks shown here.'
   if (issues.length) message = issues[0].rule === 'canada' ? 'R4 allows Group. The draft requires Patient.' : issueText(issues[0])
   el('why').textContent = error || message
-  el('origin').textContent = sample || before ? 'Independent demo' : 'On this device'
   el('error').textContent = error
   editor.setAttribute('aria-invalid', String(!!error))
   const ref = record?.subject?.reference
@@ -173,7 +208,7 @@ function draw(result, error = '') {
     issues.forEach((issue,i) => evidence(issue, i === 0))
     if (!issues.some(i => i.field === 'subject' && i.rule !== 'canada')) evidence({field:'subject',rule:'info'},!issues.length)
   }
-  route(ca === 'pass' ? 'delivered' : ca === 'unknown' ? 'review' : r4 === 'fail' ? 'blocked' : 'hold')
+  review()
   syncCounter({record, sample, before})
 }
 
@@ -211,14 +246,8 @@ async function start() {
   el('baseSource').href = profile.fields.subject.url
   el('caSource').href = profile.canada.url
   el('draft').textContent = profile.canada.status
-  const reset = (key = 'Name') => {
-    before = null
-    setRecord(structuredClone(lab.samples[key].record),key)
-  }
-  syncCounter = counter(lab, ref => {
-    before = sample
-    setRecord({...record, subject:{reference:ref}})
-  }, () => reset(before))
+  syncCounter = counter(lab, approve, undo)
+  for (const id of ['frost','birch']) el(id).onclick = () => review('Patient/' + id)
   for (const b of choices) b.onclick = () => {
     if (sample || before) return reset(b.value)
     before = null
@@ -232,7 +261,7 @@ async function start() {
     editor.focus({preventScroll:true})
     editor.select()
   }
-  el('inspect').onclick = event => {
+  el('viewOrder').onclick = el('inspect').onclick = event => {
     if (!before) return
     event.preventDefault()
     el('record').scrollIntoView()
