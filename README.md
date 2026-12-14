@@ -59,6 +59,8 @@ Open [localhost](http://127.0.0.1:8080). In another shell run `node scripts/pres
 
 For a new recording with an existing signed-in Claude CLI subscription, run `java -jar target/fhir-proof-1.0.0.jar --mode=notes --set=notes` or use `--set=heldout`. The program writes a new timestamped transcript before validating the response. Add `--transcript=PATH` for the original or `--heldout=PATH` for the second set to the lab export command. New calls can give different answers.
 
+After changing a browser module or stylesheet, run `node scripts/assets.mjs --write` and commit the updated imports. The parity check verifies these content hashes so returning visitors get the right scripts with a new page.
+
 ## Check the page in Chromium
 
 With Spring running, use the commands below in a second shell. If Playwright Core and its Chromium binary are already available, skip the install steps. Pass a preview URL after the script name to run the same checks there.

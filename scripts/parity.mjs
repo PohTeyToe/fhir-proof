@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs'
 import {inspect} from '../site/validate.mjs'
 
 // The page script must parse before any parity claim means anything.
+execFileSync(process.execPath, ['scripts/assets.mjs'], {stdio:'inherit'})
 execFileSync(process.execPath, ['--check', 'site/app.js'])
 execFileSync(process.execPath, ['scripts/prescription.mjs'], {stdio:'inherit'})
 
