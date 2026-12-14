@@ -15,11 +15,11 @@ const labels = {required:'Missing field', choice:'Conflicting choices', binding:
 const captions = {required:'Required fields', choice:'Choose at most one', binding:'Closed code lists', shape:'JSON types'}
 const titles = {
   planted:['50 errors planted.', '50 caught.',
-    'Claude turned HL7’s FHIR rules into a test plan for prescription data. Java ran it on 70 synthetic records. The clean copy raised no false alarms.'],
+    'Claude read HL7 FHIR definitions and returned a test plan. Java rejected any check the spec does not back, then ran it on 70 synthetic records. The clean copy raised no false alarms.'],
   clean:['70 clean records.', 'No false alarms.',
     'Same plan, same record IDs. This server has the original records, before I changed 50 of them. Pick a record to inspect it.'],
   public:['11 HAPI responses.', 'No issues found.',
-    'The agent checked the public R4 test server’s capabilities and ten count-only searches. It requested no patient records.']
+    'The public R4 test server sent its capability list and ten zero counts for an ID that does not exist. That checks the response envelopes, not the server data. It requested no patient records.']
 }
 let plan, fields, summary
 let target = 'planted', view = 'evidence', row = 1, column = 0
@@ -102,7 +102,7 @@ function evidence(x, record, issue) {
   const title = issue ? labels[issue.rule] : 'No finding'
   const field = issue ? '.' + issue.field : ''
   const explain = issue ? issue.field === 'subject' && type === 'MedicationRequest'
-    ? 'The prescription has no subject. The recipient can’t tell who the order is for.'
+    ? 'The prescription has no subject. The recipient can't tell who the order is for.'
     : issue.expected : !row ? 'The server advertised support for the planned searches.'
     : isPublic() ? 'The server returned a count for the synthetic ID. The reply contained no records.'
     : 'This record passed the checks that applied to it. You can change the JSON in Edit record.'

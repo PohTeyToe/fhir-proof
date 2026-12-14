@@ -64,6 +64,33 @@ class AuditTest {
         assertTrue(audit.inspector.inspect(resource).findings().isEmpty());
     }
 
+    // Errors added after the recorded run, none of them in bench/key.json.
+    @Test
+    void catchesUnseenErrorsOfTheFourKindsAndMissesOthers() {
+        var caught = Map.of(
+            """
+            {"resourceType":"Observation","status":"done","code":{"text":"x"}}""", "status binding",
+            """
+            {"resourceType":"Immunization","status":"completed","vaccineCode":{"text":"x"},
+             "patient":{"reference":"Patient/a"},"occurrenceDateTime":"2025-03-01",
+             "occurrenceString":"last week","primarySource":"true"}""", "occurrence[x] choice,primarySource shape",
+            """
+            {"resourceType":"AllergyIntolerance","patient":{"reference":"Patient/a"},"category":"food"}""",
+            "category shape",
+            """
+            {"resourceType":"ServiceRequest","status":"active","intent":"order"}""", "subject required");
+        caught.forEach((json, expected) -> assertEquals(expected, String.join(",",
+            audit.inspector.inspect(JSON.readTree(json)).findings().stream()
+                .map(f -> f.field() + " " + f.rule()).sorted().toList())));
+        // Outside the four kinds: date format, reference target, nested values and unknown fields.
+        var missed = JSON.readTree("""
+            {"resourceType":"MedicationRequest","status":"active","intent":"order",
+             "medicationCodeableConcept":{"text":"x"},"subject":{"reference":"Practitioner/x"},
+             "authoredOn":"yesterday","dosageInstruction":[{"timing":"daily"}],"colour":"blue"}
+            """);
+        assertTrue(audit.inspector.inspect(missed).findings().isEmpty());
+    }
+
     @Test
     void acceptsNestedCodesAndReportsAllIndependentProblems() {
         var result = audit.inspector.inspect(JSON.readTree("""

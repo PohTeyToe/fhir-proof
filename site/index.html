@@ -24,7 +24,7 @@
     <section class="intro">
       <div>
         <h1 id="headline">50 errors planted. <span>50 caught.</span></h1>
-        <p id="description">Claude turned HL7’s FHIR rules into a test plan for prescription data. Java ran it on 70 synthetic records. The clean copy raised no false alarms.</p>
+        <p id="description">Claude read HL7 FHIR definitions and returned a test plan. Java rejected any check the spec does not back, then ran it on 70 synthetic records. The clean copy raised no false alarms.</p>
       </div>
       <div class="playback">
         <button class="primary" id="play" disabled><i class="play"></i>Replay run</button>
@@ -71,18 +71,18 @@
           <a href="https://github.com/PohTeyToe/fhir-proof/blob/48a9cc9/bench/key.json">Original answer key ↗</a>
         </div>
         <div><h3>Claude never saw the records.</h3>
-          <p>Spring AI gave Claude Sonnet 5.5 the HL7 definitions for the types the server advertised. Claude chose the search order and wrote 342 field checks. I wrote no individual test cases. Java verified the plan against the spec before sending a request for data.</p>
+          <p>Spring AI gave Claude Sonnet 5.5 the HL7 definitions for the types the server advertised, plus rules for which fields to pick. Its plan has 342 checks. That is exactly the set a 20-line script derives from the same definitions, and a fresh rerun of the model matched it. Claude ordered the searches and explained each one. Java checked every field against the spec before any request for data.</p>
           <a href="/data/prompt.txt">Read the prompt ↗</a> <a href="/data/plan.json">Full plan ↗</a>
         </div>
         <div><h3>The first plan caught all 50.</h3>
-          <p>Zero tuning rounds. The checks cover required fields, exclusive choices, closed code lists and JSON types at the top level. HAPI returned metadata and counts only. These results say nothing about clinical accuracy or full FHIR compliance.</p>
+          <p>No tuning rounds. Every planted error is one of four kinds the checker knows: a missing required field, two values for a one-of field, a code outside a closed list, or the wrong JSON type. After the run I added 8 new errors of those kinds and all were caught. A bad date, a reference to the wrong resource type, nested errors and unknown fields were missed. HAPI sent only metadata and zero counts. None of this measures clinical accuracy or full FHIR compliance.</p>
           <a href="https://github.com/PohTeyToe/fhir-proof#reproduce-the-score">Reproduce the score ↗</a>
         </div>
       </div>
     </section>
   </main>
   <footer class="wrap">
-    <p>I’m Abdallah Safi. I built this from the <a href="https://devstaff.ca/job-openings/">AI + Java Developer posting</a> with AI agents as my dev team. Venuiti and DevStaff weren’t involved.</p>
+    <p>I'm Abdallah Safi. I built this from the <a href="https://devstaff.ca/job-openings/">AI + Java Developer posting</a> with AI agents as my dev team. Venuiti and DevStaff weren't involved.</p>
     <a href="https://hl7.org/fhir/R4/">HL7 FHIR R4 ↗</a>
   </footer>
 </body>
