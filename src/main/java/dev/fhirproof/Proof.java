@@ -37,7 +37,9 @@ public class Proof {
             if (mode.equals("serve")) return;
             if (mode.equals("lab")) {
                 var audit = new Audit(catalog, DATA.resolve("plan.json"));
-                new Prescription(audit.inspector).export(Path.of(env.getRequiredProperty("transcript")));
+                new Prescription(audit.inspector).export(
+                    Path.of(env.getProperty("transcript", "bench/transcript-1797229688291.json")),
+                    Path.of(env.getProperty("heldout", "bench/transcript-1797232972652.json")));
                 return;
             }
             if (mode.equals("notes")) {

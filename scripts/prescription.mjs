@@ -5,29 +5,35 @@ import {check} from '../site/prescription.mjs'
 const read = path => JSON.parse(readFileSync(path))
 const data = file => read('site/data/' + file + '.json')
 const lab = data('lab')
-const cases = read('bench/notes.json')
-const run = read('bench/' + lab.transcript)
-const replies = JSON.parse(run.output)
 const spec = {
   probe:data('plan').probes.find(p => p.resource === 'MedicationRequest'),
   profile:data('profile'), fields:data('fields').MedicationRequest
 }
-assert.equal(run.model, lab.model)
-assert.equal(lab.notes.length, cases.length)
-assert.equal(replies.length, cases.length)
-let model = 0, literal = 0
-for (const [i, {note, expected}] of cases.entries()) {
-  const refs = [...new Set(note.match(/\bPatient\/[A-Za-z0-9-]+\b/g))]
-  const guess = refs.length === 1 ? refs[0] : null
-  assert.deepEqual(lab.notes[i], {note, expected, literal:guess, suggestion:replies[i]})
-  assert.ok(replies[i].reference === null || refs.includes(replies[i].reference))
-  if (guess === expected) literal++
-  if (replies[i].reference === expected) model++
+for (const [file, set] of [['notes', lab.original], ['heldout', lab.heldout]]) {
+  const cases = read('bench/' + file + '.json')
+  const run = read('bench/' + set.transcript)
+  const replies = JSON.parse(run.output)
+  assert.equal(run.model, set.model)
+  assert.equal(lab.original.model, set.model)
+  assert.ok(run.input.endsWith(JSON.stringify(cases.map(c => c.note))))
+  assert.equal(set.notes.length, cases.length)
+  assert.equal(replies.length, cases.length)
+  let model = 0, rule = 0, abstain = 0
+  for (const [i, {note, expected}] of cases.entries()) {
+    const refs = new Set(note.match(/\bPatient\/[A-Za-z0-9-]+\b/g))
+    const guess = set.notes[i].rule
+    assert.deepEqual(set.notes[i], {note, expected, rule:guess, suggestion:replies[i]})
+    for (const ref of [guess, replies[i].reference, expected]) assert.ok(ref === null || refs.has(ref))
+    if (guess === expected) rule++
+    if (replies[i].reference === expected) model++
+    if (expected === null) abstain++
+  }
+  assert.deepEqual(set.matched, {model,rule})
+  console.log(file, cases.length, 'exact matches:', {model,rule,abstain})
 }
-assert.deepEqual(lab.matched, {model,literal})
-console.log('Exact decisions on', cases.length, 'notes:', {model,literal})
 
-const good = lab.samples.Patient.record
+const good = {...lab.samples.Patient.record}
+delete good.id // Keep the original fixtures independent of the new example slip.
 const ref = reference => ({subject:{reference}})
 const inputs = [
   [{}, 'pass','pass'],
@@ -51,9 +57,19 @@ const inputs = [
   [{medicationCodeableConcept:{}}, 'fail','fail'],
   [{medicationCodeableConcept:undefined,medicationReference:{reference:'Medication/x'}}, 'pass','pass'],
   [{medicationCodeableConcept:{text:''}}, 'unknown','unknown'],
-  [{extra:true}, 'unknown','unknown']
+  [{extra:true}, 'unknown','unknown'],
+  [{subject:{reference:'https://example.org/fhir/Patient/x',type:'Patient'}},'pass','pass'],
+  [{subject:{display:'Example Patient',type:'Patient'}},'unknown','unknown'],
+  [{subject:{reference:'Group/x',type:'http://hl7.org/fhir/StructureDefinition/Group'}},'fail','fail'],
+  [{medicationCodeableConcept:undefined,medicationReference:{reference:'Medication/x',type:'Medication'}},'pass','pass'],
+  [{medicationCodeableConcept:undefined,medicationReference:{reference:'Medication/x',type:'http://hl7.org/fhir/StructureDefinition/Medication'}},'fail','fail']
 ]
 const rows = Object.values(lab.samples)
+assert.deepEqual(lab.samples.Name.result, {r4:'unknown',ca:'unknown',issues:[]})
+for (const key of ['Patient','Group','Missing']) {
+  const {record:{id,...record},result} = lab.samples[key]
+  rows.push({record,result})
+}
 for (const [edit,r4,ca] of inputs) {
   const record = JSON.parse(JSON.stringify({...good,...edit}))
   const result = check(record,spec)
