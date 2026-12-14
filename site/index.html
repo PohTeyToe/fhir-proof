@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FHIR Proof · Can an AI plan catch 50 planted errors?</title>
+  <meta name="description" content="Replay a Spring AI conformance test against two synthetic FHIR servers and inspect the matching HL7 rules. Change a record and run the checks in your browser.">
+  <link rel="icon" href="/mark.svg">
+  <link rel="preload" as="font" crossorigin type="font/woff2" href="/fonts/manrope.woff2">
+  <link rel="preload" as="font" crossorigin type="font/woff2" href="/fonts/ibm-plex-mono.woff2">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#workbench">Skip to the recordings</a>
+  <header>
+    <div class="wrap bar">
+      <a href="/" class="brand"><img src="mark.svg" width="37" height="37" alt="">FHIR Proof</a>
+      <span class="version">HL7 FHIR R4</span>
+      <nav aria-label="About"><a href="#method">Method</a><a href="https://github.com/PohTeyToe/fhir-proof">GitHub <span aria-hidden="true">↗</span></a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <div>
+        <h1 id="headline">50 errors planted. <span>50 caught.</span></h1>
+        <p id="description">Claude turned HL7’s FHIR rules into a test plan for prescription data. Java ran it on 70 synthetic records. The clean copy raised no false alarms.</p>
+      </div>
+      <div class="playback">
+        <button class="primary" id="play" disabled><i class="play"></i>Replay run</button>
+        <span class="caption" id="stamp">Recorded run</span>
+      </div>
+    </section>
+    <section id="workbench" aria-label="Run explorer">
+      <div class="toolbar">
+        <div id="targets" role="group" aria-label="Choose a recording">
+          <button data-target="planted" aria-pressed="true">Planted errors</button>
+          <button data-target="clean" aria-pressed="false">Clean copy</button>
+          <button data-target="public" aria-pressed="false">HAPI public</button>
+        </div>
+        <div id="progress" role="status">Loading the recording…</div>
+      </div>
+      <div class="desk">
+        <section class="matrix" aria-label="Request results">
+          <div class="labels"><span id="rowsTitle">Resource</span><span id="colsTitle">Records in response</span></div>
+          <div id="rows"></div>
+          <label class="compact">Resource<select id="picker" aria-label="Resource"></select></label>
+          <div id="smallCells"></div>
+          <div class="legend" id="legend"></div>
+        </section>
+        <section class="viewer" aria-label="Inspect the run">
+          <div class="viewbar" role="group" aria-label="View">
+            <button data-view="evidence" aria-pressed="true">Evidence</button>
+            <button data-view="plan" aria-pressed="false">Test plan</button>
+            <button data-view="editor" aria-pressed="false">Edit record</button>
+            <div class="stepper">
+              <button id="prev" aria-label="Previous record">←</button><button id="next" aria-label="Next record">→</button>
+            </div>
+          </div>
+          <div id="detail"></div>
+        </section>
+      </div>
+      <div class="under"><span>Recorded HTTP exchanges · Playback timing is illustrative</span><a id="download" href="/data/planted.json" download>Download run ↓</a></div>
+      <noscript>Enable JavaScript to inspect the recordings, or download the JSON.</noscript>
+    </section>
+    <section id="method">
+      <h2>How I scored it</h2>
+      <div class="notes">
+        <div><h3>I wrote the answer key first.</h3>
+          <p>I changed one field in each of 50 records. I mixed in 20 unchanged records and kept a clean copy of all 70. To score a hit, the agent had to name the exact record, field and broken rule. Duplicate reports counted against it.</p>
+          <a href="https://github.com/PohTeyToe/fhir-proof/blob/48a9cc9/bench/key.json">Original answer key ↗</a>
+        </div>
+        <div><h3>Claude never saw the records.</h3>
+          <p>Spring AI gave Claude Sonnet 5.5 the HL7 definitions for the types the server advertised. Claude chose the search order and wrote 342 field checks. I wrote no individual test cases. Java verified the plan against the spec before sending a request for data.</p>
+          <a href="/data/prompt.txt">Read the prompt ↗</a> <a href="/data/plan.json">Full plan ↗</a>
+        </div>
+        <div><h3>The first plan caught all 50.</h3>
+          <p>Zero tuning rounds. The checks cover required fields, exclusive choices, closed code lists and JSON types at the top level. HAPI returned metadata and counts only. These results say nothing about clinical accuracy or full FHIR compliance.</p>
+          <a href="https://github.com/PohTeyToe/fhir-proof#reproduce-the-score">Reproduce the score ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <p>I’m Abdallah Safi. I built this from the <a href="https://devstaff.ca/job-openings/">AI + Java Developer posting</a> with AI agents as my dev team. Venuiti and DevStaff weren’t involved.</p>
+    <a href="https://hl7.org/fhir/R4/">HL7 FHIR R4 ↗</a>
+  </footer>
+</body>
+</html>
