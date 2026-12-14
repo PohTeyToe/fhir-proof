@@ -106,7 +106,7 @@ final class Prescription {
         lab.put("transcript", transcript.getFileName().toString());
         lab.put("model", run.model());
         lab.put("notes", notes);
-        lab.put("matched", Map.of("model", model, "literal", literal));
+        lab.put("matched", new TreeMap<>(Map.of("model", model, "literal", literal)));
         Files.writeString(DATA.resolve("lab.json"), JSON.writerWithDefaultPrettyPrinter().writeValueAsString(lab) + "\n");
         System.out.printf("Exact decisions on %d notes: model %d, unique reference %d%n", notes.size(), model, literal);
     }
