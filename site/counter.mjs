@@ -1,5 +1,5 @@
 import {byContext, canApprove, mention, verifySet} from './context.mjs?v=2546ec8b4f5a'
-import {animate} from './scene.mjs?v=025935035ec3'
+import {animate} from './scene.mjs?v=1ff0f2ddb35c'
 
 const el = id => document.getElementById(id)
 export const short = ref => ref ? ref.slice(8,9).toUpperCase() + ref.slice(9) : 'Can’t tell'
