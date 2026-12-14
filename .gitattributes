@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# Preserve HL7 validator reports byte for byte, including the final empty line.
+site/data/cafex/*.txt -text whitespace=-blank-at-eof

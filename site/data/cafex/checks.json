@@ -1,0 +1,1261 @@
+{
+  "cli": "7.0.10",
+  "r4": {
+    "types": {
+      "Composition.author": "Reference",
+      "Composition.category": "CodeableConcept",
+      "Composition.date": "dateTime",
+      "Composition.status": "code",
+      "Composition.subject": "Reference",
+      "Composition.type": "CodeableConcept",
+      "Reference.identifier": "Identifier"
+    },
+    "statusMin": 1
+  },
+  "packages": {
+    "2.0.0": {
+      "base": "http://fhir.infoway-inforoute.ca/io/cafex/",
+      "paths": [
+        "SearchParameter/cafex-bundle-composition-author",
+        "SearchParameter/cafex-bundle-composition-category",
+        "SearchParameter/cafex-bundle-composition-date",
+        "SearchParameter/cafex-bundle-composition-patient-identifier",
+        "SearchParameter/cafex-bundle-composition-patient",
+        "SearchParameter/cafex-bundle-composition-status",
+        "SearchParameter/cafex-bundle-composition-type",
+        "SearchParameter/cafex-clinical-patient",
+        "SearchParameter/cafex-patient-family",
+        "SearchParameter/cafex-patient-given",
+        "SearchParameter/cafex-patient-name",
+        "SearchParameter/cafex-practitioner-name",
+        "CapabilityStatement/cafex-server"
+      ],
+      "identifier": [
+        {
+          "line": 2496,
+          "column": 19,
+          "text": "\"valueCode\": \"SHALL\""
+        },
+        {
+          "line": 2499,
+          "column": 15,
+          "text": "\"name\": \"identifier\","
+        },
+        {
+          "line": 2500,
+          "column": 15,
+          "text": "\"definition\": \"http://fhir.infoway-inforoute.ca/io/cafex/SearchParameter/cafex-patient-identifier\","
+        }
+      ],
+      "category": {
+        "line": 1089,
+        "column": 15,
+        "text": "\"definition\": \"hhttp://hl7.org/fhir/us/core/SearchParameter/us-core-diagnosticreport-category\","
+      },
+      "names": [
+        {
+          "file": "cafex-patient-family.json",
+          "id": {
+            "line": 3,
+            "column": 3,
+            "text": "\"id\" : \"cafex-patient-family\","
+          },
+          "fields": [
+            "resourceType",
+            "id",
+            "url",
+            "name",
+            "derivedFrom",
+            "date",
+            "publisher",
+            "description",
+            "code",
+            "base",
+            "type",
+            "expression",
+            "xpathUsage",
+            "multipleOr",
+            "_multipleOr",
+            "multipleAnd",
+            "_multipleAnd",
+            "modifier",
+            "_modifier"
+          ]
+        },
+        {
+          "file": "cafex-patient-given.json",
+          "id": {
+            "line": 3,
+            "column": 3,
+            "text": "\"id\" : \"cafex-patient-given\","
+          },
+          "fields": [
+            "resourceType",
+            "id",
+            "url",
+            "name",
+            "derivedFrom",
+            "date",
+            "publisher",
+            "description",
+            "code",
+            "base",
+            "type",
+            "expression",
+            "xpathUsage",
+            "multipleOr",
+            "_multipleOr",
+            "multipleAnd",
+            "_multipleAnd",
+            "modifier",
+            "_modifier"
+          ]
+        },
+        {
+          "file": "cafex-patient-name.json",
+          "id": {
+            "line": 3,
+            "column": 3,
+            "text": "\"id\" : \"cafex-patient-name\","
+          },
+          "fields": [
+            "resourceType",
+            "id",
+            "url",
+            "name",
+            "derivedFrom",
+            "date",
+            "publisher",
+            "description",
+            "code",
+            "base",
+            "type",
+            "expression",
+            "xpathUsage",
+            "multipleOr",
+            "_multipleOr",
+            "multipleAnd",
+            "_multipleAnd",
+            "modifier",
+            "_modifier"
+          ]
+        },
+        {
+          "file": "cafex-practitioner-name.json",
+          "id": {
+            "line": 3,
+            "column": 3,
+            "text": "\"id\" : \"cafex-practitioner-name\","
+          },
+          "fields": [
+            "resourceType",
+            "id",
+            "url",
+            "name",
+            "derivedFrom",
+            "date",
+            "publisher",
+            "description",
+            "code",
+            "base",
+            "type",
+            "expression",
+            "xpathUsage",
+            "multipleOr",
+            "_multipleOr",
+            "multipleAnd",
+            "_multipleAnd",
+            "modifier",
+            "_modifier"
+          ]
+        }
+      ],
+      "composition": [
+        {
+          "file": "cafex-bundle-composition-author.json",
+          "lines": [
+            {
+              "line": 11,
+              "column": 3,
+              "text": "\"code\": \"composition\","
+            },
+            {
+              "line": 15,
+              "column": 3,
+              "text": "\"type\": \"reference\","
+            },
+            {
+              "line": 16,
+              "column": 3,
+              "text": "\"expression\": \"Bundle.entry[0].resource.as(Composition).author\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-category.json",
+          "lines": [
+            {
+              "line": 11,
+              "column": 3,
+              "text": "\"code\": \"composition\","
+            },
+            {
+              "line": 15,
+              "column": 3,
+              "text": "\"type\": \"reference\","
+            },
+            {
+              "line": 16,
+              "column": 3,
+              "text": "\"expression\": \"Bundle.entry[0].resource.as(Composition).category\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-date.json",
+          "lines": [
+            {
+              "line": 11,
+              "column": 3,
+              "text": "\"code\": \"composition\","
+            },
+            {
+              "line": 15,
+              "column": 3,
+              "text": "\"type\": \"reference\","
+            },
+            {
+              "line": 16,
+              "column": 3,
+              "text": "\"expression\": \"Bundle.entry[0].resource.as(Composition).date\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-patient-identifier.json",
+          "lines": [
+            {
+              "line": 11,
+              "column": 3,
+              "text": "\"code\": \"composition\","
+            },
+            {
+              "line": 15,
+              "column": 3,
+              "text": "\"type\": \"reference\","
+            },
+            {
+              "line": 16,
+              "column": 3,
+              "text": "\"expression\": \"Bundle.entry[0].resource.as(Composition).subject.where(resolve() is Patient).identifier\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-patient.json",
+          "lines": [
+            {
+              "line": 11,
+              "column": 3,
+              "text": "\"code\": \"composition\","
+            },
+            {
+              "line": 15,
+              "column": 3,
+              "text": "\"type\": \"reference\","
+            },
+            {
+              "line": 16,
+              "column": 3,
+              "text": "\"expression\": \"Bundle.entry[0].resource.as(Composition).subject.where(resolve() is Patient)\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-status.json",
+          "lines": [
+            {
+              "line": 11,
+              "column": 3,
+              "text": "\"code\": \"composition\","
+            },
+            {
+              "line": 15,
+              "column": 3,
+              "text": "\"type\": \"reference\","
+            },
+            {
+              "line": 16,
+              "column": 3,
+              "text": "\"expression\": \"Bundle.entry[0].resource.as(Composition).status\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-type.json",
+          "lines": [
+            {
+              "line": 11,
+              "column": 3,
+              "text": "\"code\": \"composition\","
+            },
+            {
+              "line": 15,
+              "column": 3,
+              "text": "\"type\": \"reference\","
+            },
+            {
+              "line": 16,
+              "column": 3,
+              "text": "\"expression\": \"Bundle.entry[0].resource.as(Composition).type\","
+            }
+          ]
+        }
+      ],
+      "messages": {
+        "identifier": "Information - A definition could not be found for Canonical URL 'http://fhir.infoway-inforoute.ca/io/cafex/SearchParameter/cafex-patient-identifier'",
+        "status": "Error - SearchParameter.status: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/SearchParameter|4.0.1)"
+      }
+    },
+    "2.1.0-DFT-Ballot": {
+      "base": "http://fhir.infoway-inforoute.ca/io/cafex/",
+      "paths": [
+        "SearchParameter/cafex-bundle-composition-author",
+        "SearchParameter/cafex-bundle-composition-category",
+        "SearchParameter/cafex-bundle-composition-date",
+        "SearchParameter/cafex-bundle-composition-patient-identifier",
+        "SearchParameter/cafex-bundle-composition-patient",
+        "SearchParameter/cafex-bundle-composition-status",
+        "SearchParameter/cafex-bundle-composition-type",
+        "SearchParameter/cafex-clinical-patient",
+        "SearchParameter/cafex-patient-family",
+        "SearchParameter/cafex-patient-given",
+        "SearchParameter/cafex-patient-name",
+        "SearchParameter/cafex-practitioner-name",
+        "CapabilityStatement/cafex-server"
+      ],
+      "identifier": [
+        {
+          "line": 1,
+          "column": 49423,
+          "text": "\"valueCode\":\"SHALL\""
+        },
+        {
+          "line": 1,
+          "column": 49445,
+          "text": "\"name\":\"identifier\","
+        },
+        {
+          "line": 1,
+          "column": 49465,
+          "text": "\"definition\":\"http://fhir.infoway-inforoute.ca/io/cafex/SearchParameter/cafex-patient-identifier\","
+        }
+      ],
+      "category": {
+        "line": 1,
+        "column": 21353,
+        "text": "\"definition\":\"hhttp://hl7.org/fhir/us/core/SearchParameter/us-core-diagnosticreport-category\","
+      },
+      "names": [
+        {
+          "file": "cafex-patient-family.json",
+          "id": {
+            "line": 1,
+            "column": 35,
+            "text": "\"id\":\"cafex-patient-family\","
+          },
+          "fields": [
+            "resourceType",
+            "id",
+            "url",
+            "name",
+            "derivedFrom",
+            "date",
+            "publisher",
+            "description",
+            "code",
+            "base",
+            "type",
+            "expression",
+            "xpathUsage",
+            "multipleOr",
+            "_multipleOr",
+            "multipleAnd",
+            "_multipleAnd",
+            "modifier",
+            "_modifier"
+          ]
+        },
+        {
+          "file": "cafex-patient-given.json",
+          "id": {
+            "line": 1,
+            "column": 35,
+            "text": "\"id\":\"cafex-patient-given\","
+          },
+          "fields": [
+            "resourceType",
+            "id",
+            "url",
+            "name",
+            "derivedFrom",
+            "date",
+            "publisher",
+            "description",
+            "code",
+            "base",
+            "type",
+            "expression",
+            "xpathUsage",
+            "multipleOr",
+            "_multipleOr",
+            "multipleAnd",
+            "_multipleAnd",
+            "modifier",
+            "_modifier"
+          ]
+        },
+        {
+          "file": "cafex-patient-name.json",
+          "id": {
+            "line": 1,
+            "column": 35,
+            "text": "\"id\":\"cafex-patient-name\","
+          },
+          "fields": [
+            "resourceType",
+            "id",
+            "url",
+            "name",
+            "derivedFrom",
+            "date",
+            "publisher",
+            "description",
+            "code",
+            "base",
+            "type",
+            "expression",
+            "xpathUsage",
+            "multipleOr",
+            "_multipleOr",
+            "multipleAnd",
+            "_multipleAnd",
+            "modifier",
+            "_modifier"
+          ]
+        },
+        {
+          "file": "cafex-practitioner-name.json",
+          "id": {
+            "line": 1,
+            "column": 35,
+            "text": "\"id\":\"cafex-practitioner-name\","
+          },
+          "fields": [
+            "resourceType",
+            "id",
+            "url",
+            "name",
+            "derivedFrom",
+            "date",
+            "publisher",
+            "description",
+            "code",
+            "base",
+            "type",
+            "expression",
+            "xpathUsage",
+            "multipleOr",
+            "_multipleOr",
+            "multipleAnd",
+            "_multipleAnd",
+            "modifier",
+            "_modifier"
+          ]
+        }
+      ],
+      "composition": [
+        {
+          "file": "cafex-bundle-composition-author.json",
+          "lines": [
+            {
+              "line": 1,
+              "column": 367,
+              "text": "\"code\":\"composition\","
+            },
+            {
+              "line": 1,
+              "column": 406,
+              "text": "\"type\":\"reference\","
+            },
+            {
+              "line": 1,
+              "column": 425,
+              "text": "\"expression\":\"Bundle.entry[0].resource.as(Composition).author\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-category.json",
+          "lines": [
+            {
+              "line": 1,
+              "column": 375,
+              "text": "\"code\":\"composition\","
+            },
+            {
+              "line": 1,
+              "column": 414,
+              "text": "\"type\":\"reference\","
+            },
+            {
+              "line": 1,
+              "column": 433,
+              "text": "\"expression\":\"Bundle.entry[0].resource.as(Composition).category\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-date.json",
+          "lines": [
+            {
+              "line": 1,
+              "column": 359,
+              "text": "\"code\":\"composition\","
+            },
+            {
+              "line": 1,
+              "column": 398,
+              "text": "\"type\":\"reference\","
+            },
+            {
+              "line": 1,
+              "column": 417,
+              "text": "\"expression\":\"Bundle.entry[0].resource.as(Composition).date\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-patient-identifier.json",
+          "lines": [
+            {
+              "line": 1,
+              "column": 414,
+              "text": "\"code\":\"composition\","
+            },
+            {
+              "line": 1,
+              "column": 453,
+              "text": "\"type\":\"reference\","
+            },
+            {
+              "line": 1,
+              "column": 472,
+              "text": "\"expression\":\"Bundle.entry[0].resource.as(Composition).subject.where(resolve() is Patient).identifier\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-patient.json",
+          "lines": [
+            {
+              "line": 1,
+              "column": 564,
+              "text": "\"code\":\"composition\","
+            },
+            {
+              "line": 1,
+              "column": 603,
+              "text": "\"type\":\"reference\","
+            },
+            {
+              "line": 1,
+              "column": 622,
+              "text": "\"expression\":\"Bundle.entry[0].resource.as(Composition).subject.where(resolve() is Patient)\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-status.json",
+          "lines": [
+            {
+              "line": 1,
+              "column": 367,
+              "text": "\"code\":\"composition\","
+            },
+            {
+              "line": 1,
+              "column": 406,
+              "text": "\"type\":\"reference\","
+            },
+            {
+              "line": 1,
+              "column": 425,
+              "text": "\"expression\":\"Bundle.entry[0].resource.as(Composition).status\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-type.json",
+          "lines": [
+            {
+              "line": 1,
+              "column": 359,
+              "text": "\"code\":\"composition\","
+            },
+            {
+              "line": 1,
+              "column": 398,
+              "text": "\"type\":\"reference\","
+            },
+            {
+              "line": 1,
+              "column": 417,
+              "text": "\"expression\":\"Bundle.entry[0].resource.as(Composition).type\","
+            }
+          ]
+        }
+      ],
+      "messages": {
+        "identifier": "Information - A definition could not be found for Canonical URL 'http://fhir.infoway-inforoute.ca/io/cafex/SearchParameter/cafex-patient-identifier'",
+        "status": "Error - SearchParameter.status: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/SearchParameter|4.0.1)"
+      }
+    },
+    "2.2.0-DFT": {
+      "base": "http://fhir.infoway-inforoute.ca/io/cafex/",
+      "paths": [
+        "CapabilityStatement/CaFeX-DataConsumer-Option-A",
+        "CapabilityStatement/CaFeX-DataConsumer-Option-B",
+        "CapabilityStatement/CaFeX-DataConsumer-Option-D",
+        "CapabilityStatement/CaFeX-DataRecipient-Option-A",
+        "CapabilityStatement/CaFeX-DataRecipient-Option-B",
+        "CapabilityStatement/CaFeX-DataRecipient-Option-C",
+        "CapabilityStatement/CaFeX-DataResponder-Option-A",
+        "CapabilityStatement/CaFeX-DataResponder-Option-B",
+        "CapabilityStatement/cafex-DataResponder-OptionC",
+        "CapabilityStatement/CaFeX-DataResponder-Option-D",
+        "CapabilityStatement/CaFeX-DataSource-Option-A",
+        "CapabilityStatement/CaFeX-DataSource-Option-B",
+        "CapabilityStatement/CaFeX-DataSource-Option-C",
+        "CapabilityStatement/cafex-DataConsumer-OptionC",
+        "SearchParameter/cafex-bundle-composition-author",
+        "SearchParameter/cafex-bundle-composition-category",
+        "SearchParameter/cafex-bundle-composition-date",
+        "SearchParameter/cafex-bundle-composition-patient-identifier",
+        "SearchParameter/cafex-bundle-composition-patient",
+        "SearchParameter/cafex-bundle-composition-status",
+        "SearchParameter/cafex-bundle-composition-type",
+        "SearchParameter/cafex-clinical-patient",
+        "SearchParameter/cafex-patient-family",
+        "SearchParameter/cafex-patient-given",
+        "SearchParameter/cafex-patient-name",
+        "SearchParameter/cafex-practitioner-name",
+        "CapabilityStatement/cafex-server"
+      ],
+      "identifier": [
+        {
+          "line": 2496,
+          "column": 19,
+          "text": "\"valueCode\": \"SHALL\""
+        },
+        {
+          "line": 2499,
+          "column": 15,
+          "text": "\"name\": \"identifier\","
+        },
+        {
+          "line": 2500,
+          "column": 15,
+          "text": "\"definition\": \"http://fhir.infoway-inforoute.ca/io/cafex/SearchParameter/cafex-patient-identifier\","
+        }
+      ],
+      "category": {
+        "line": 1089,
+        "column": 15,
+        "text": "\"definition\": \"hhttp://hl7.org/fhir/us/core/SearchParameter/us-core-diagnosticreport-category\","
+      },
+      "names": [
+        {
+          "file": "cafex-patient-family.json",
+          "id": {
+            "line": 3,
+            "column": 3,
+            "text": "\"id\": \"cafex-patient-family\","
+          },
+          "fields": [
+            "resourceType",
+            "id",
+            "url",
+            "name",
+            "derivedFrom",
+            "date",
+            "publisher",
+            "description",
+            "code",
+            "base",
+            "type",
+            "expression",
+            "xpathUsage",
+            "multipleOr",
+            "_multipleOr",
+            "multipleAnd",
+            "_multipleAnd",
+            "modifier",
+            "_modifier"
+          ]
+        },
+        {
+          "file": "cafex-patient-given.json",
+          "id": {
+            "line": 3,
+            "column": 3,
+            "text": "\"id\": \"cafex-patient-given\","
+          },
+          "fields": [
+            "resourceType",
+            "id",
+            "url",
+            "name",
+            "derivedFrom",
+            "date",
+            "publisher",
+            "description",
+            "code",
+            "base",
+            "type",
+            "expression",
+            "xpathUsage",
+            "multipleOr",
+            "_multipleOr",
+            "multipleAnd",
+            "_multipleAnd",
+            "modifier",
+            "_modifier"
+          ]
+        },
+        {
+          "file": "cafex-patient-name.json",
+          "id": {
+            "line": 3,
+            "column": 3,
+            "text": "\"id\": \"cafex-patient-name\","
+          },
+          "fields": [
+            "resourceType",
+            "id",
+            "url",
+            "name",
+            "derivedFrom",
+            "date",
+            "publisher",
+            "description",
+            "code",
+            "base",
+            "type",
+            "expression",
+            "xpathUsage",
+            "multipleOr",
+            "_multipleOr",
+            "multipleAnd",
+            "_multipleAnd",
+            "modifier",
+            "_modifier"
+          ]
+        },
+        {
+          "file": "cafex-practitioner-name.json",
+          "id": {
+            "line": 3,
+            "column": 3,
+            "text": "\"id\": \"cafex-practitioner-name\","
+          },
+          "fields": [
+            "resourceType",
+            "id",
+            "url",
+            "name",
+            "derivedFrom",
+            "date",
+            "publisher",
+            "description",
+            "code",
+            "base",
+            "type",
+            "expression",
+            "xpathUsage",
+            "multipleOr",
+            "_multipleOr",
+            "multipleAnd",
+            "_multipleAnd",
+            "modifier",
+            "_modifier"
+          ]
+        }
+      ],
+      "composition": [
+        {
+          "file": "cafex-bundle-composition-author.json",
+          "lines": [
+            {
+              "line": 11,
+              "column": 3,
+              "text": "\"code\": \"composition\","
+            },
+            {
+              "line": 15,
+              "column": 3,
+              "text": "\"type\": \"reference\","
+            },
+            {
+              "line": 16,
+              "column": 3,
+              "text": "\"expression\": \"Bundle.entry[0].resource.as(Composition).author\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-category.json",
+          "lines": [
+            {
+              "line": 11,
+              "column": 3,
+              "text": "\"code\": \"composition\","
+            },
+            {
+              "line": 15,
+              "column": 3,
+              "text": "\"type\": \"reference\","
+            },
+            {
+              "line": 16,
+              "column": 3,
+              "text": "\"expression\": \"Bundle.entry[0].resource.as(Composition).category\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-date.json",
+          "lines": [
+            {
+              "line": 11,
+              "column": 3,
+              "text": "\"code\": \"composition\","
+            },
+            {
+              "line": 15,
+              "column": 3,
+              "text": "\"type\": \"reference\","
+            },
+            {
+              "line": 16,
+              "column": 3,
+              "text": "\"expression\": \"Bundle.entry[0].resource.as(Composition).date\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-patient-identifier.json",
+          "lines": [
+            {
+              "line": 11,
+              "column": 3,
+              "text": "\"code\": \"composition\","
+            },
+            {
+              "line": 15,
+              "column": 3,
+              "text": "\"type\": \"reference\","
+            },
+            {
+              "line": 16,
+              "column": 3,
+              "text": "\"expression\": \"Bundle.entry[0].resource.as(Composition).subject.where(resolve() is Patient).identifier\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-patient.json",
+          "lines": [
+            {
+              "line": 11,
+              "column": 3,
+              "text": "\"code\": \"composition\","
+            },
+            {
+              "line": 15,
+              "column": 3,
+              "text": "\"type\": \"reference\","
+            },
+            {
+              "line": 16,
+              "column": 3,
+              "text": "\"expression\": \"Bundle.entry[0].resource.as(Composition).subject.where(resolve() is Patient)\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-status.json",
+          "lines": [
+            {
+              "line": 11,
+              "column": 3,
+              "text": "\"code\": \"composition\","
+            },
+            {
+              "line": 15,
+              "column": 3,
+              "text": "\"type\": \"reference\","
+            },
+            {
+              "line": 16,
+              "column": 3,
+              "text": "\"expression\": \"Bundle.entry[0].resource.as(Composition).status\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-type.json",
+          "lines": [
+            {
+              "line": 11,
+              "column": 3,
+              "text": "\"code\": \"composition\","
+            },
+            {
+              "line": 15,
+              "column": 3,
+              "text": "\"type\": \"reference\","
+            },
+            {
+              "line": 16,
+              "column": 3,
+              "text": "\"expression\": \"Bundle.entry[0].resource.as(Composition).type\","
+            }
+          ]
+        }
+      ],
+      "messages": {
+        "identifier": "Information - A definition could not be found for Canonical URL 'http://fhir.infoway-inforoute.ca/io/cafex/SearchParameter/cafex-patient-identifier'",
+        "status": "Error - SearchParameter.status: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/SearchParameter|4.0.1)"
+      }
+    },
+    "2.2.0-DFT-Ballot": {
+      "base": "http://fhir.infoway-inforoute.ca/io/cafex/",
+      "paths": [
+        "CapabilityStatement/CaFeX-DataConsumer-Option-A",
+        "CapabilityStatement/CaFeX-DataConsumer-Option-B",
+        "CapabilityStatement/CaFeX-DataConsumer-Option-D",
+        "CapabilityStatement/CaFeX-DataRecipient-Option-A",
+        "CapabilityStatement/CaFeX-DataRecipient-Option-B",
+        "CapabilityStatement/CaFeX-DataRecipient-Option-C",
+        "CapabilityStatement/CaFeX-DataResponder-Option-A",
+        "CapabilityStatement/CaFeX-DataResponder-Option-B",
+        "CapabilityStatement/cafex-DataResponder-OptionC",
+        "CapabilityStatement/CaFeX-DataResponder-Option-D",
+        "CapabilityStatement/CaFeX-DataSource-Option-A",
+        "CapabilityStatement/CaFeX-DataSource-Option-B",
+        "CapabilityStatement/CaFeX-DataSource-Option-C",
+        "CapabilityStatement/cafex-DataConsumer-OptionC",
+        "SearchParameter/cafex-bundle-composition-author",
+        "SearchParameter/cafex-bundle-composition-category",
+        "SearchParameter/cafex-bundle-composition-date",
+        "SearchParameter/cafex-bundle-composition-patient-identifier",
+        "SearchParameter/cafex-bundle-composition-patient",
+        "SearchParameter/cafex-bundle-composition-status",
+        "SearchParameter/cafex-bundle-composition-type",
+        "SearchParameter/cafex-clinical-patient",
+        "SearchParameter/cafex-patient-family",
+        "SearchParameter/cafex-patient-given",
+        "SearchParameter/cafex-patient-name",
+        "SearchParameter/cafex-practitioner-name",
+        "CapabilityStatement/cafex-server"
+      ],
+      "identifier": [
+        {
+          "line": 1,
+          "column": 49423,
+          "text": "\"valueCode\":\"SHALL\""
+        },
+        {
+          "line": 1,
+          "column": 49445,
+          "text": "\"name\":\"identifier\","
+        },
+        {
+          "line": 1,
+          "column": 49465,
+          "text": "\"definition\":\"http://fhir.infoway-inforoute.ca/io/cafex/SearchParameter/cafex-patient-identifier\","
+        }
+      ],
+      "category": {
+        "line": 1,
+        "column": 21353,
+        "text": "\"definition\":\"hhttp://hl7.org/fhir/us/core/SearchParameter/us-core-diagnosticreport-category\","
+      },
+      "names": [
+        {
+          "file": "cafex-patient-family.json",
+          "id": {
+            "line": 1,
+            "column": 35,
+            "text": "\"id\":\"cafex-patient-family\","
+          },
+          "fields": [
+            "resourceType",
+            "id",
+            "url",
+            "name",
+            "derivedFrom",
+            "date",
+            "publisher",
+            "description",
+            "code",
+            "base",
+            "type",
+            "expression",
+            "xpathUsage",
+            "multipleOr",
+            "_multipleOr",
+            "multipleAnd",
+            "_multipleAnd",
+            "modifier",
+            "_modifier"
+          ]
+        },
+        {
+          "file": "cafex-patient-given.json",
+          "id": {
+            "line": 1,
+            "column": 35,
+            "text": "\"id\":\"cafex-patient-given\","
+          },
+          "fields": [
+            "resourceType",
+            "id",
+            "url",
+            "name",
+            "derivedFrom",
+            "date",
+            "publisher",
+            "description",
+            "code",
+            "base",
+            "type",
+            "expression",
+            "xpathUsage",
+            "multipleOr",
+            "_multipleOr",
+            "multipleAnd",
+            "_multipleAnd",
+            "modifier",
+            "_modifier"
+          ]
+        },
+        {
+          "file": "cafex-patient-name.json",
+          "id": {
+            "line": 1,
+            "column": 35,
+            "text": "\"id\":\"cafex-patient-name\","
+          },
+          "fields": [
+            "resourceType",
+            "id",
+            "url",
+            "name",
+            "derivedFrom",
+            "date",
+            "publisher",
+            "description",
+            "code",
+            "base",
+            "type",
+            "expression",
+            "xpathUsage",
+            "multipleOr",
+            "_multipleOr",
+            "multipleAnd",
+            "_multipleAnd",
+            "modifier",
+            "_modifier"
+          ]
+        },
+        {
+          "file": "cafex-practitioner-name.json",
+          "id": {
+            "line": 1,
+            "column": 35,
+            "text": "\"id\":\"cafex-practitioner-name\","
+          },
+          "fields": [
+            "resourceType",
+            "id",
+            "url",
+            "name",
+            "derivedFrom",
+            "date",
+            "publisher",
+            "description",
+            "code",
+            "base",
+            "type",
+            "expression",
+            "xpathUsage",
+            "multipleOr",
+            "_multipleOr",
+            "multipleAnd",
+            "_multipleAnd",
+            "modifier",
+            "_modifier"
+          ]
+        }
+      ],
+      "composition": [
+        {
+          "file": "cafex-bundle-composition-author.json",
+          "lines": [
+            {
+              "line": 1,
+              "column": 367,
+              "text": "\"code\":\"composition\","
+            },
+            {
+              "line": 1,
+              "column": 406,
+              "text": "\"type\":\"reference\","
+            },
+            {
+              "line": 1,
+              "column": 425,
+              "text": "\"expression\":\"Bundle.entry[0].resource.as(Composition).author\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-category.json",
+          "lines": [
+            {
+              "line": 1,
+              "column": 375,
+              "text": "\"code\":\"composition\","
+            },
+            {
+              "line": 1,
+              "column": 414,
+              "text": "\"type\":\"reference\","
+            },
+            {
+              "line": 1,
+              "column": 433,
+              "text": "\"expression\":\"Bundle.entry[0].resource.as(Composition).category\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-date.json",
+          "lines": [
+            {
+              "line": 1,
+              "column": 359,
+              "text": "\"code\":\"composition\","
+            },
+            {
+              "line": 1,
+              "column": 398,
+              "text": "\"type\":\"reference\","
+            },
+            {
+              "line": 1,
+              "column": 417,
+              "text": "\"expression\":\"Bundle.entry[0].resource.as(Composition).date\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-patient-identifier.json",
+          "lines": [
+            {
+              "line": 1,
+              "column": 414,
+              "text": "\"code\":\"composition\","
+            },
+            {
+              "line": 1,
+              "column": 453,
+              "text": "\"type\":\"reference\","
+            },
+            {
+              "line": 1,
+              "column": 472,
+              "text": "\"expression\":\"Bundle.entry[0].resource.as(Composition).subject.where(resolve() is Patient).identifier\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-patient.json",
+          "lines": [
+            {
+              "line": 1,
+              "column": 564,
+              "text": "\"code\":\"composition\","
+            },
+            {
+              "line": 1,
+              "column": 603,
+              "text": "\"type\":\"reference\","
+            },
+            {
+              "line": 1,
+              "column": 622,
+              "text": "\"expression\":\"Bundle.entry[0].resource.as(Composition).subject.where(resolve() is Patient)\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-status.json",
+          "lines": [
+            {
+              "line": 1,
+              "column": 367,
+              "text": "\"code\":\"composition\","
+            },
+            {
+              "line": 1,
+              "column": 406,
+              "text": "\"type\":\"reference\","
+            },
+            {
+              "line": 1,
+              "column": 425,
+              "text": "\"expression\":\"Bundle.entry[0].resource.as(Composition).status\","
+            }
+          ]
+        },
+        {
+          "file": "cafex-bundle-composition-type.json",
+          "lines": [
+            {
+              "line": 1,
+              "column": 359,
+              "text": "\"code\":\"composition\","
+            },
+            {
+              "line": 1,
+              "column": 398,
+              "text": "\"type\":\"reference\","
+            },
+            {
+              "line": 1,
+              "column": 417,
+              "text": "\"expression\":\"Bundle.entry[0].resource.as(Composition).type\","
+            }
+          ]
+        }
+      ],
+      "messages": {
+        "identifier": "Information - A definition could not be found for Canonical URL 'http://fhir.infoway-inforoute.ca/io/cafex/SearchParameter/cafex-patient-identifier'",
+        "status": "Error - SearchParameter.status: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/SearchParameter|4.0.1)"
+      }
+    }
+  }
+}
