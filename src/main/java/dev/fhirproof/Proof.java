@@ -1,8 +1,15 @@
 package dev.fhirproof;
 
 import java.nio.file.*;
+import java.util.*;
 import org.springframework.boot.*;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.core.env.Environment;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.JsonNode;
 
 @SpringBootApplication
 public class Proof {
@@ -10,19 +17,55 @@ public class Proof {
 
     public static void main(String[] args) {
         var app = new SpringApplication(Proof.class);
-        app.setWebApplicationType(WebApplicationType.NONE);
-        app.run(args).close();
+        app.setDefaultProperties(Map.of("server.address", "127.0.0.1",
+            "spring.web.resources.static-locations", "file:./site/"));
+        boolean command = Arrays.stream(args).anyMatch(a -> a.startsWith("--mode="));
+        if (command) app.setWebApplicationType(WebApplicationType.NONE);
+        var context = app.run(args);
+        if (command) context.close();
     }
 
-    @org.springframework.context.annotation.Bean
-    ApplicationRunner run() {
+    @Bean
+    Catalog catalog() throws Exception {
+        return Catalog.read();
+    }
+
+    @Bean
+    ApplicationRunner run(Catalog catalog, Environment env) {
         return args -> {
-            var catalog = Catalog.read();
-            int port = Integer.parseInt(System.getenv().getOrDefault("FIXTURE_PORT", "0"));
-            var wire = new Wire(false, port);
-            var scope = wire.metadata().scope(catalog);
-            Planner.generate(catalog, scope, DATA, System.getenv().getOrDefault("PROVIDER", "cli"),
-                             System.getenv().getOrDefault("MODEL", "claude-sonnet-5-5"));
+            String mode = env.getProperty("mode", "serve");
+            if (mode.equals("serve")) return;
+            if (!Set.of("plan", "planted", "clean", "public").contains(mode))
+                throw new IllegalArgumentException("Unknown mode");
+            var wire = new Wire(mode.equals("public"), env.getProperty("FIXTURE_PORT", Integer.class, 0));
+            if (mode.equals("plan")) {
+                String provider = env.getProperty("PROVIDER", "cli");
+                Planner.generate(catalog, wire.metadata().scope(catalog), DATA, provider,
+                    env.getProperty("MODEL", provider.equals("cli") ? "claude-sonnet-5-5" : ""));
+                return;
+            }
+            var audit = new Audit(catalog, DATA.resolve("plan.json"));
+            var report = audit.run(wire);
+            Files.writeString(DATA.resolve(mode + ".json"), Catalog.JSON.writeValueAsString(report) + "\n");
         };
+    }
+
+    @RestController
+    @org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication
+    static class LocalApi {
+        private final Inspector inspector;
+
+        LocalApi(Catalog catalog) throws Exception {
+            inspector = new Audit(catalog, DATA.resolve("plan.json")).inspector;
+        }
+
+        @PostMapping("/api/check")
+        Inspector.Evaluation inspect(@RequestBody JsonNode resource) {
+            try {
+                return inspector.inspect(resource);
+            } catch (IllegalArgumentException e) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Resource outside this plan");
+            }
+        }
     }
 }
