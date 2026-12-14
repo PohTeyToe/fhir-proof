@@ -50,9 +50,10 @@ function issueText({field,rule}) {
 }
 
 function highlight(field) {
-  const pair = JSON.stringify(field)
-  const start = editor.value.indexOf('\n  ' + pair + ': ') + pair.length + 5
-  if (start < pair.length + 5) return
+  const prefix = '\n  ' + JSON.stringify(field) + ': '
+  const at = editor.value.indexOf(prefix)
+  if (at < 0) return
+  const start = at + prefix.length
   const length = JSON.stringify(record[field]).length
   editor.focus({preventScroll:true})
   editor.setSelectionRange(start,start + length)
@@ -159,8 +160,7 @@ function draw(result, error = '') {
   el('copy').disabled = !!error
   el('copy').textContent = 'Copy JSON'
   el('details').replaceChildren()
-  if (error) el('details').append(node('p',error))
-  else {
+  if (!error) {
     if (r4 === 'unknown' && nameOnly) {
       const display = node('a','FHIR display text ↗')
       display.href = 'https://hl7.org/fhir/R4/references-definitions.html#Reference.display'
@@ -232,8 +232,10 @@ async function start() {
     editor.focus({preventScroll:true})
     editor.select()
   }
-  el('inspect').onclick = () => {
+  el('inspect').onclick = event => {
     if (!before) return
+    event.preventDefault()
+    el('record').scrollIntoView()
     const ref = JSON.stringify(record.subject.reference)
     const at = editor.value.lastIndexOf(ref)
     editor.focus({preventScroll:true})

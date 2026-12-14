@@ -1,6 +1,6 @@
 # Rx Relay
 
-[Try the prescription checker](https://fhir-proof.vercel.app/). Start with the name on the slip. Choose Patient, then Group, then Missing. Paste a made-up MedicationRequest, edit a field and follow the failed rule to the spec. Never paste real patient information.
+[Try the prescription checker](https://pohteytoe.github.io/fhir-proof/). Start with the name on the slip. Choose Patient, then Group, then Missing. Paste a made-up MedicationRequest, edit a field and follow the failed rule to the spec. Never paste real patient information.
 
 I built this from the [AI + Java Developer posting](https://devstaff.ca/job-openings/) with AI agents as my dev team. Venuiti and DevStaff weren't involved.
 
@@ -24,7 +24,13 @@ Green requires a readable Patient or Group reference and a simple order with a t
 
 ## What the model contributes
 
-Answer **Whose prescription is it?** and open **Compare with AI**. The opening note shortens references to names. The comparison shows the exact note. A correct answer updates the sample only if it agrees with both the frozen key and the recorded suggestion. A clerk can mention a parent and a recipient in the same note. The [Spring AI client](src/main/java/dev/fhirproof/Corrections.java) asks Claude to select the intended chart or abstain. Java checks that every proposed reference occurs in its own note. You can inspect the change, apply it to the sample and undo it. No model decides conformance or processes visitor input.
+At **Whose prescription is it?**, the clerk lists Creek first and Frost second. The prescriber confirmed “the first one.” Choose a chart or ask to see Claude's recorded answer. I underlined clues in the notes. The gold highlight shows the exact ID in Claude's reply. **Apply to sample** replaces the sample subject. **See the JSON** selects the new ID. Undo restores the previous sample.
+
+[Spring AI](src/main/java/dev/fhirproof/Corrections.java) asks Claude to select a chart or abstain. Java checks that each proposed ID appears in its own note. The browser requires a match with the frozen key before offering a change. No suggestion can change a pasted record. The model makes no conformance decisions.
+
+Open any numbered note to compare the rule and the recording. A cross marks a rule miss. Try the next note after Creek. The clerk withdrew the Glade chart, but the rule still picks it. **Write a note** runs the [context rule](site/context.mjs) on your own fictional text in the browser. Use IDs like `Patient/fern`. Start with the selected note or a blank page. There's no key or model call for your text, and the rule can't write to the prescription.
+
+In the editor, **Try a bad status** sets the status to `ready`. Follow the finding to the R4 codes and replace it with `active`. Copy either version for a regression test. Reset restores the original name-only sample.
 
 | Fictional notes | Claude Sonnet 5.5 | Context rule | Always abstain |
 | --- | ---: | ---: | ---: |
@@ -63,7 +69,7 @@ npx playwright-core install chromium
 node scripts/browser.mjs
 ```
 
-The script saves the scene at load and five seconds later in `target/` for 1440 × 900 and 390 × 844. It counts pixels whose summed absolute RGB difference exceeds 65. It requires over 4% change on arrival, continued movement and zero change on pause. It also clicks through the samples and corrections, edits JSON, checks for unwanted requests and verifies reduced motion.
+The script saves the scene in `target/` at load and five seconds later for 1440 × 900 and 390 × 844. It compares pixels whose summed absolute RGB difference exceeds 65. The jay has to arrive and settle. The still frames must match at rest and on pause. It also clicks through the samples, the recorded answers, the local note rule, the editable order and the code repair. It checks for unwanted requests, console errors, horizontal scrolling and motion under reduced motion.
 
 ## Original search benchmark
 

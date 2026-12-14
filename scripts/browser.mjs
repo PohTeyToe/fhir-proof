@@ -110,6 +110,7 @@ async function exercise(browser, width, height) {
   assert.equal(await text('#summary'), 'R4 Pass · CA Pass')
   await fits()
   await click('#inspect')
+  assert.ok(await q('#json').evaluate(el => el === document.activeElement))
   assert.equal(await q('#json').evaluate(el => el.value.slice(el.selectionStart,el.selectionEnd)), '"Patient/creek"')
   assert.equal(JSON.parse(await q('#json').inputValue()).subject.reference, 'Patient/creek')
   await click('#undo')
@@ -180,6 +181,28 @@ async function exercise(browser, width, height) {
   await click('#apply')
   assert.equal(await text('#reference'), 'Patient/creek')
   assert.equal(await page.evaluate(() => document.getAnimations().length), 0)
+  await click('#undo')
+  for (const set of ['original','heldout']) {
+    await click('#' + set)
+    const tickets = q('#tickets button')
+    assert.equal(await tickets.count(),12)
+    for (const ticket of await tickets.all()) {
+      await ticket.click()
+      await fits()
+      const answer = await text('#expected')
+      if (answer === 'No change') {
+        assert.ok(await q('#apply').isHidden())
+      } else {
+        assert.equal(await q('#note [data-chosen=true]').first().innerText(), answer)
+        await click('#apply')
+        assert.equal(await text('#reference'),answer)
+        assert.equal(await text('#summary'),'R4 Pass · CA Pass')
+        await click('#undo')
+        assert.equal(await text('#reference'),'Group/demo')
+      }
+    }
+  }
+  assert.deepEqual(requests, [])
   await fits()
   assert.deepEqual(errors, [])
   await page.close()
