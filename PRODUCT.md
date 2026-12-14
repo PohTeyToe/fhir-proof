@@ -6,28 +6,30 @@ A CTO opens the link and wants to ask how to add a new Canadian constraint to th
 
 A developer testing an e-prescribing integration can find out why a prescription fails, fix the record and take the JSON back to their test suite. The reader should be able to do that on a phone with no account, setup or patient data.
 
-## What should surprise them
+## Four moments worth a conversation
 
-- An order for a group clears the FHIR R4 subject check and stops at the Canadian Baseline check. Watch the prescription travel between the clinic and pharmacy. Pause it, switch the subject to a patient and see the same order clear both checks.
-- Remove the subject. Now both object. Follow the finding straight to the cardinality in HL7's definition. Change another field or paste a made-up MedicationRequest and get fresh results on each edit. Keep the draft profile label beside the result.
-- Try a sample correction note that names two charts. Which one did the clerk rule out? Compare the recorded Spring AI answer with a reference matcher, inspect the change and apply it. An ambiguous note should leave the order alone. Java checks the record without the model.
+- **The crossing.** A Group clears the R4 subject check and stops at the Canadian draft. An e-prescribing CTO can point to the exact profile change that would break an integration.
+- **The callback.** Two charts are on the transfer sheet. The prescriber confirmed “the first one.” Pick a chart, replay Claude's recorded choice in the original words and approve the change. A CTO can see where language matters and where to put a human decision before a write.
+- **The wrong chart.** Open the very next held-out note. The context rule picks the one chart the clerk withdrew. Claude leaves it alone. A CTO can inspect the cost of a false match, then try to fool the frozen rule with a made-up note.
+- **The tear-off test case.** Break a field, jump from the finding to its value, repair it with a code from the spec and copy the order. A CTO can take the failing and passing versions back to a regression suite.
 
 ## Follow the prescription
 
 1. Start with the visible Patient line on [Venuiti’s sample slip](https://venuitihealth.com/eprescribing/#e-prescribing-canada). In our synthetic record a name alone leaves the reference type unverified.
 2. Watch a blue jay carry the order toward a fictional lakeside pharmacy. Compare Patient, Group and Missing against the [R4 subject definition](https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.subject) and the [Canadian draft](https://github.com/HL7-Canada/ca-baseline/blob/c3c630dc1c94e5c0d002cd123d2e4afabb101ae6/input/resources/structuredefinition-profile-medicationrequest.json#L113-L119).
-3. Paste a synthetic order. Read the rule beside the broken field. Edit the order and copy the result.
-4. Decide whose chart the clerk meant. Compare your reading with the frozen answer, then inspect and try the recorded suggestion.
+3. At the counter, decide whose chart the clerk meant. Review the recorded answer and the key. Apply it to the sample or leave it alone. Try another case in the file or write a note for the local rule.
+4. Inspect the same order. Paste a synthetic order, follow the rule beside the broken field and copy the result.
+5. Follow the order back to the Java service, the Spring AI recording and the tests. Make it clear who built this and who didn't.
 
 ## Acceptance
 
 - The first screen holds the working order and about sixty words or fewer.
-- The order moves on load. Pause stops it. Reduced motion keeps it still.
+- The jay arrives once and rests. The barrier changes with the result. Pause stops the flight. Reduced motion shows final states immediately. Nothing loops at rest.
 - The subject buttons recalculate the result on the first click.
 - The JSON editor checks a visitor's own synthetic order in the browser.
 - The working document is a FHIR MedicationRequest.
 - The short finding above has a link to each source beside the result.
-- Label the draft, limited coverage and recorded model at the point of use. Anything outside coverage stays unverified.
+- Label the draft, limited coverage and recorded model at the point of use. Anything outside coverage stays unverified. A visitor's own note stays local, has no key and cannot rewrite an order.
 - At 390 pixels the controls and both results fit without horizontal scrolling.
 
 ## What to borrow and avoid
