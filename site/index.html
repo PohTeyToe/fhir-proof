@@ -88,6 +88,7 @@
                 <div id="compose" hidden>
                   <label for="own">Invent a note with chart IDs like Patient/fern. No real data.</label>
                   <textarea id="own" rows="3" maxlength="400" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Use Patient/fern. Patient/maple is the parent."></textarea>
+                  <button id="adapt">Start with this clerk’s note</button>
                 </div>
                 <div id="answers" role="group" aria-label="Choose the chart or abstain"></div>
               </div>
@@ -96,13 +97,14 @@
             <div class="routing">
               <div id="crossing" aria-hidden="true">
                 <div class="courier"><img src="jay.svg" alt=""><img src="wing.svg" alt=""></div>
+                <div class="progress"></div>
                 <div class="track"><img id="token" src="rx.svg" alt=""></div>
                 <img class="destination" src="pharmacy.svg" alt="">
               </div>
               <div class="reading">
                 <div id="invitation">
-                  <h3>Which chart would you pick?</h3>
-                  <p>Make your call, then compare it with Claude’s recorded answer. You decide whether to change the sample.</p>
+                  <h3>Would you send it?</h3>
+                  <p>Pick a chart on the note or leave it alone. Compare your call with Claude’s recording before you change the sample.</p>
                   <button id="reveal" class="primary">See Claude’s answer <span aria-hidden="true">→</span></button>
                 </div>
                 <div id="result" hidden>
@@ -144,7 +146,7 @@
           </div>
           <details class="scoring"><summary>How I scored the notes</summary>
             <p>One point for the exact chart or a correct decision to leave it alone. I tuned the context rule on the original notes. It checks for uncertainty, filters out contacts and rejected charts, then looks for explicit directions. If there’s no clear choice it abstains.</p>
-            <p>I <a href="https://github.com/PohTeyToe/fhir-proof/commit/ad57c37">froze the rule</a> before writing the second set. I <a href="https://github.com/PohTeyToe/fhir-proof/commit/0da30ee">committed those notes and the key</a>, then ran Claude Sonnet 5.5 once. Both sets are small and fictional. They tell us nothing about accuracy on real prescriptions.</p>
+            <p>I <a href="https://github.com/PohTeyToe/fhir-proof/commit/ad57c37">froze the rule</a> before writing the second set. I <a href="https://github.com/PohTeyToe/fhir-proof/commit/0da30ee">committed those notes and the key</a>, then ran Claude Sonnet 5.5 once. The underlines are my annotations. Gold marks the chart ID Claude returned. Both sets are small and fictional. They tell us nothing about accuracy on real prescriptions.</p>
           </details>
         </div>
       </section>
@@ -185,7 +187,7 @@
           <div>
             <p class="kicker">Behind the counter</p>
             <h2 id="methodTitle">How I built Rx Relay</h2>
-            <p>I built the service in Java with AI agents as my dev team. I wanted to know where a model earns its place in an e-prescribing system.</p>
+            <p>I built this Java service solo, with AI agents as my dev team. I gave Claude the messy notes and kept the rules in code.</p>
             <dl>
               <div><dt><a href="https://github.com/PohTeyToe/fhir-proof/blob/main/src/main/java/dev/fhirproof/Corrections.java">Spring AI ↗</a></dt>
                 <dd>Claude reads the fictional notes in a separate run. Java rejects a proposed chart ID if it’s missing from that note. This page replays the saved answers.</dd></div>

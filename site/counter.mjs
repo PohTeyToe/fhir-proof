@@ -9,28 +9,34 @@ export function counter(lab, apply, undo) {
   const sets = ['heldout','original']
   for (const key of sets) verifySet(lab[key])
   let set, index, row, revealed, writing = false
-  let current, original, canApply
+  let state = {}
   const slip = el('note')
   const answer = el('answers')
   const announce = message => { el('announcement').textContent = message }
 
   function route(delivered) {
-    const track = document.querySelector('.track')
-    const left = track.getBoundingClientRect().left
-    track.dataset.arrived = String(delivered)
-    const distance = left - track.getBoundingClientRect().left
-    for (const a of track.getAnimations()) a.cancel()
-    if (distance) animate(track, ['translateX(' + distance + 'px)', 'translateY(-13px)', 'translate(0)'], 720)
+    const crossing = el('crossing')
+    const track = crossing.querySelector('.track')
+    const progress = crossing.querySelector('.progress')
+    if (crossing.dataset.arrived === String(delivered)) return
+    const from = track.getBoundingClientRect().left
+    for (const a of crossing.getAnimations({subtree:true})) a.cancel()
+    crossing.dataset.arrived = String(delivered)
+    const distance = from - track.getBoundingClientRect().left
+    if (!distance) return
+    const duration = delivered ? 850 : 450
+    animate(track, ['translateX(' + distance + 'px)', 'translate(' + distance/2 + 'px,-19px)', 'translate(0)'],duration)
+    animate(progress,delivered ? ['scaleX(0)','scaleX(1)'] : ['scaleX(1)','scaleX(0)'],duration)
   }
 
   // Only the caller holds the order. A pasted order never becomes a sample.
-  function update({record, sample, before}) {
-    canApply = Boolean(sample)
-    current = subject(record?.subject)
-    original = before && subject(lab.samples[before].record.subject)
+  function refresh() {
+    const {record, sample, before} = state
+    const current = subject(record?.subject)
+    const original = before && subject(lab.samples[before].record.subject)
     const ref = row.suggestion.reference
     const applied = Boolean(before && current === ref)
-    const available = canApply && ref && ref === row.expected
+    const available = sample && ref && ref === row.expected
     el('apply').hidden = !available
     el('undo').hidden = !before
     el('inspect').hidden = !before && !available
@@ -39,33 +45,39 @@ export function counter(lab, apply, undo) {
     el('diff').textContent = (original || current) + ' → ' + ref
     el('applied').textContent = applied ? 'Sample delivered. Both checks pass.' :
       before ? 'The sample still points to ' + current + '. Undo to try another correction.' :
-      !canApply ? 'Your JSON stays unchanged. Reset the editor to try a sample.' :
+      !sample ? 'Your JSON stays unchanged. Reset the editor to try a sample.' :
       ref && ref !== row.expected ? 'This differs from the key. No change allowed.' : ''
-    route(applied && !writing)
+    route(applied && !writing && revealed)
   }
 
   function showAnswer(guess) {
     revealed = true
+    refresh()
     const {suggestion, rule, expected} = row
     const ref = suggestion.reference
     el('invitation').hidden = true
     el('result').hidden = false
     el('feedback').textContent = guess === undefined ? 'Claude · Recorded answer' :
-      (guess === expected ? 'You matched the key' : 'Your pick: ' + short(guess)) + ' · Recorded answer'
+      (guess === expected ? 'You matched the key' : 'You chose ' + short(guess)) + ' · Recorded answer'
     el('decision').textContent = ref ? 'Claude picked ' + short(ref) + '.' : 'Claude left the chart alone.'
     el('reason').textContent = suggestion.reason.replace(/; (.)/g, (_, c) => '. ' + c.toUpperCase())
     el('rule').textContent = rule ?? 'No change'
     el('expected').textContent = expected ?? 'No change'
     for (const button of answer.children)
       button.setAttribute('aria-pressed',String((button.value || null) === guess))
-    // The highlight shows the verbatim ID from the reply, never a simulated reasoning trace.
+    // Underline an editorial cue first. The gold mark is the ID from the saved answer.
+    const cue = slip.querySelector('u')
+    if (cue) {
+      cue.className = 'read'
+      animate(cue,[{backgroundSize:'0% 100%'},{backgroundSize:'100% 100%'}],340)
+    }
     for (const mark of slip.querySelectorAll('mark')) {
       const chosen = mark.textContent === ref
       mark.dataset.chosen = String(chosen)
-      if (chosen) animate(mark, [{backgroundSize:'0% 100%'}, {backgroundSize:'100% 100%'}], 480)
+      if (chosen) animate(mark, [{backgroundSize:'0% 100%'}, {backgroundSize:'100% 100%'}], 400,{delay:cue ? 300 : 0})
     }
-    animate(el('decision'), [{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}], 300,
-      {delay:ref ? 320 : 0})
+    animate(el('result'), [{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}], 260,
+      {delay:(cue ? 310 : 0) + (ref ? 220 : 0)})
     announce([el('feedback').textContent,el('decision').textContent,el('reason').textContent].join('. '))
   }
 
@@ -82,14 +94,22 @@ export function counter(lab, apply, undo) {
     slip.hidden = answer.hidden = false
     slip.replaceChildren()
     answer.replaceChildren()
+    function addProse(text) {
+      const cue = text.match(/confirmed the first one|entered in error|signed off on that correction|recipient line is torn off|is the parent|pickup contact|Neither has been confirmed|could be|Hold off|is the guardian|the intended recipient|was withdrawn|no way to tell them apart|will collect|No individual chart|family identifier/i)
+      if (!cue) return slip.append(text)
+      const underline = document.createElement('u')
+      underline.textContent = cue[0]
+      slip.append(text.slice(0,cue.index), underline, text.slice(cue.index + cue[0].length))
+    }
     let end = 0
     for (const m of row.note.matchAll(mention)) {
       const mark = document.createElement('mark')
       mark.textContent = m[0]
-      slip.append(row.note.slice(end,m.index), mark)
+      addProse(row.note.slice(end,m.index))
+      slip.append(mark)
       end = m.index + m[0].length
     }
-    slip.append(row.note.slice(end))
+    addProse(row.note.slice(end))
     for (const ref of [...new Set(row.note.match(mention)), null]) {
       const button = document.createElement('button')
       button.textContent = short(ref)
@@ -127,22 +147,20 @@ export function counter(lab, apply, undo) {
     openNote(missed < 0 ? 0 : missed)
   }
 
-  let state = {}
-  const refresh = () => update(state)
   for (const key of sets) el(key).onclick = () => select(key)
   el('reveal').onclick = () => showAnswer()
   el('prev').onclick = () => openNote(index-1)
   el('next').onclick = el('another').onclick = () => openNote(index+1)
   el('apply').onclick = () => {
     const ref = row.suggestion.reference
-    if (writing || !revealed || !canApply || !ref || ref !== row.expected) return
+    if (writing || !revealed || !state.sample || !ref || ref !== row.expected) return
     apply(ref)
     announce(el('applied').textContent)
     el('undo').focus({preventScroll:true})
   }
   el('undo').onclick = () => {
     undo()
-    announce('Restored ' + current)
+    announce('Restored ' + subject(state.record.subject))
   }
   el('write').onclick = () => {
     if (writing) return openNote(index)
@@ -154,7 +172,13 @@ export function counter(lab, apply, undo) {
     route(false)
     el('own').focus()
   }
+  el('adapt').onclick = () => {
+    el('own').value = row.note
+    el('own').oninput()
+    el('own').focus()
+  }
   el('own').oninput = () => {
+    el('adapt').hidden = !!el('own').value
     const note = el('own').value
     const ref = byContext(note)
     el('localResult').textContent = !note.trim() ? '' : ref ? 'Rule pick · ' + ref :

@@ -50,7 +50,7 @@ function issueText({field,rule}) {
 }
 
 function highlight(field) {
-  const pair = JSON.stringify('' + field)
+  const pair = JSON.stringify(field)
   const start = editor.value.indexOf('\n  ' + pair + ': ') + pair.length + 5
   if (start < pair.length + 5) return
   const length = JSON.stringify(record[field]).length
@@ -167,7 +167,7 @@ function draw(result, error = '') {
       display.target = '_blank'
       display.rel = 'noreferrer'
       el('details').append(node('p',
-        'A name is display text. These checks need a literal link such as Patient/demo to identify the resource type. A name alone stays unverified.'), display)
+        'Try a literal reference like Patient/demo. A display name gives the reader a label but leaves the resource type open.'), display)
     } else if (r4 === 'unknown') el('details').append(node('p',
       'Unverified. Use a literal subject such as Patient/demo and a text-only medicine or Medication reference. Extra fields and unresolved references can’t receive a pass.'))
     issues.forEach((issue,i) => evidence(issue, i === 0))
@@ -231,6 +231,14 @@ async function start() {
     el('json').scrollIntoView({block:'center'})
     editor.focus({preventScroll:true})
     editor.select()
+  }
+  el('inspect').onclick = () => {
+    if (!before) return
+    const ref = JSON.stringify(record.subject.reference)
+    const at = editor.value.lastIndexOf(ref)
+    editor.focus({preventScroll:true})
+    editor.setSelectionRange(at, at + ref.length)
+    editor.scrollTop = editor.scrollHeight
   }
   el('reset').onclick = () => reset()
   el('copy').onclick = async () => {
