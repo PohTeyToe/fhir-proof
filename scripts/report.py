@@ -23,7 +23,7 @@ def summarize():
     catalog = json.loads(Path("spec/catalog.json").read_text())
     rules = ("required", "choice", "binding", "shape")
     sha = digest(DATA / "plan.json")
-    summary = {"planSha256": sha, "keySha256": digest(Path("bench/key.json")),
+    summary = {"planSha256": sha, "fixtureSha256": digest(Path("bench/key.json")),
                "source": read("source"), "profiles": len(catalog),
                "fields": sum(map(len, catalog.values())),
                "assertions": sum(len(p[r]) for p in plan["probes"] for r in rules)}
