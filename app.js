@@ -1,6 +1,6 @@
-import {counter, short} from './counter.mjs?v=eff35a8653e8'
+import {counter, short} from './counter.mjs?v=0ab1a0ebbcf2'
 import {canApprove, inNote} from './context.mjs?v=2546ec8b4f5a'
-import {route, animate} from './scene.mjs?v=025935035ec3'
+import {route, animate} from './scene.mjs?v=1ff0f2ddb35c'
 import {check, target} from './prescription.mjs?v=1449e7f45ebd'
 
 const el = id => document.getElementById(id)
@@ -24,12 +24,12 @@ function review(testRef) {
   const found = inNote(row.note, ref)
   const stop = before ? 'delivered' : !found ? 'blocked' : ref !== row.expected ? 'hold' : 'review'
   const [lead, line, accent] = {
-    review: ['Two charts. One Rx.', 'Claude chose ', name + '.'],
+    review: ['AI chose the right patient.', 'Java accepted ', 'both IDs.'],
     hold: [name + ' is in the note.', 'It’s the ', 'wrong chart.'],
     blocked: ['Java blocked ' + name + '.', 'It’s ', 'not in the note.'],
     delivered: ['You approved ' + name + '.', 'Rx ', 'delivered.']
   }[stop]
-  document.querySelector('h1').replaceChildren(lead, node('br',''), line, node('em',accent))
+  document.querySelector('h1 span').replaceChildren(lead, node('br',''), line, node('em',accent))
   const parts = row.note.split(ref)
   const note = el('callback')
   note.replaceChildren(parts[0])

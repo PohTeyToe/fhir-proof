@@ -29,6 +29,7 @@ nav .primary,.primary{display:inline-flex;gap:9px;align-items:center;color:#fffd
 .primary:enabled:hover,nav .primary:hover{background:#14406c;color:#fffdf7;text-decoration:none}
 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 h1{font-size:clamp(40px,3.95vw,60px);font-weight:800;line-height:1.08;letter-spacing:-.059em;margin:15px 0 23px}
+.hero:has([data-stop=review]) h1 span{font-size:.82em;letter-spacing:-.059em}
 em{color:#095fad;font-style:normal;position:relative;white-space:nowrap}
 em:after{content:'';position:absolute;left:0;right:1%;bottom:-11px;height:11px;border-top:4px solid;border-radius:55%;transform:rotate(-3deg)}
 #load{text-align:center;padding:15vh 0}
