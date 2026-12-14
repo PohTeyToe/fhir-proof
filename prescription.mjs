@@ -1,4 +1,4 @@
-import {inspect} from './validate.mjs'
+import {inspect} from './validate.mjs?v=5a982b17f066'
 
 const literal = /^(?:https?:\/\/[^/\s?#]+\/(?:[^/\s?#]+\/)*)?([A-Z][A-Za-z0-9]*)\/[A-Za-z0-9.-]{1,64}(?:\/_history\/[A-Za-z0-9.-]{1,64})?$/
 export const target = ref => typeof ref === 'string' ? literal.exec(ref)?.[1] : undefined

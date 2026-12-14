@@ -1,6 +1,6 @@
-import {counter} from './counter.mjs'
-import {route, animate} from './scene.mjs'
-import {check, target} from './prescription.mjs'
+import {counter} from './counter.mjs?v=1db754bb0f64'
+import {route, animate} from './scene.mjs?v=3e19173fd276'
+import {check, target} from './prescription.mjs?v=1449e7f45ebd'
 
 const el = id => document.getElementById(id)
 const editor = el('json')
