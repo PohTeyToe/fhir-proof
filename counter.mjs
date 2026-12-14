@@ -1,8 +1,8 @@
-import {byContext, mention, verifySet} from './context.mjs?v=1d92d3786aaa'
-import {animate} from './scene.mjs?v=3e19173fd276'
+import {byContext, canApprove, mention, verifySet} from './context.mjs?v=2546ec8b4f5a'
+import {animate} from './scene.mjs?v=025935035ec3'
 
 const el = id => document.getElementById(id)
-const short = ref => ref ? ref.slice(8,9).toUpperCase() + ref.slice(9) : 'Can’t tell'
+export const short = ref => ref ? ref.slice(8,9).toUpperCase() + ref.slice(9) : 'Can’t tell'
 const subject = s => s?.reference ?? s?.display ?? 'Missing'
 
 export function counter(lab, apply, undo) {
@@ -33,10 +33,10 @@ export function counter(lab, apply, undo) {
   function refresh() {
     const {record, sample, before} = state
     const current = subject(record?.subject)
-    const original = before && subject(lab.samples[before].record.subject)
+    const original = before && subject(lab.samples[before.sample].record.subject)
     const ref = row.suggestion.reference
-    const applied = Boolean(before && current === ref)
-    const available = sample && ref && ref === row.expected
+    const applied = before?.row === row
+    const available = sample && canApprove(row)
     el('apply').hidden = !available
     el('undo').hidden = !before
     el('inspect').hidden = !before && !available
@@ -143,7 +143,8 @@ export function counter(lab, apply, undo) {
       }
       el('tickets').append(b)
     })
-    const missed = set.notes.findIndex(row => row.rule !== row.expected)
+    // Open on the withdrawn chart the rule picked, after the Creek example above.
+    const missed = set.notes.findIndex(row => row.rule !== row.expected && (key === 'original' || row.rule))
     openNote(missed < 0 ? 0 : missed)
   }
 
@@ -152,9 +153,8 @@ export function counter(lab, apply, undo) {
   el('prev').onclick = () => openNote(index-1)
   el('next').onclick = el('another').onclick = () => openNote(index+1)
   el('apply').onclick = () => {
-    const ref = row.suggestion.reference
-    if (writing || !revealed || !state.sample || !ref || ref !== row.expected) return
-    apply(ref)
+    if (writing || !revealed || !state.sample || !canApprove(row)) return
+    apply(row)
     announce(el('applied').textContent)
     el('undo').focus({preventScroll:true})
   }

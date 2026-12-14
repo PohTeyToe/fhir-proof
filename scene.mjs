@@ -1,7 +1,7 @@
 const scene = document.getElementById('scene')
 const motion = document.getElementById('motion')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-const labels = {review:'Check chart', blocked:'Stopped', hold:'On hold', delivered:'Delivered'}
+const labels = {review:'Awaiting approval', blocked:'ID blocked', hold:'Wrong chart', delivered:'Delivered'}
 let paused = false
 
 export function animate(element, frames, duration, options = {}) {
@@ -25,7 +25,7 @@ function fly(stop, replay = false) {
   for (const a of scene.getAnimations({subtree:true})) a.cancel()
   scene.dataset.stop = stop
   document.getElementById('shopState').textContent = labels[stop]
-  const end = {review:6, blocked:-1, hold:12, delivered:32}[stop]
+  const end = {review:6, blocked:-7, hold:0, delivered:32}[stop]
   const rest = 'translateX(' + end + '%)'
   flight.style.transform = rest
   if (reduced.matches || paused) return
