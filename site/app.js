@@ -8,7 +8,7 @@ const status = {pass:'Pass', fail:'Fail', unknown:'Unverified'}
 const render = value => JSON.stringify(value, null, 2)
 let data, lab, record, sample, before, noteIndex = 1
 let paused = reduced.matches
-let animation
+let animations = []
 
 function node(tag, text) {
   const n = document.createElement(tag)
@@ -17,35 +17,33 @@ function node(tag, text) {
 }
 
 function playback() {
-  el('motion').hidden = reduced.matches || !animation
+  el('motion').hidden = reduced.matches || !animations.length
   el('motion').classList.toggle('paused', paused)
   el('playLabel').textContent = paused ? 'Play' : 'Pause'
-  if (animation) paused ? animation.pause() : animation.play()
+  for (const a of animations) paused ? a.pause() : a.play()
 }
 
-// The paper moves only as far as this actual result allows. Resize in route coordinates.
+// Stop short of the shop for an incomplete or failed check.
 function route() {
-  animation?.cancel()
-  const parcel = el('parcel')
   const stop = el('scene').dataset.stop
-  if (stop === 'none') {
-    animation = null
-    playback()
-    return
+  const end = {base:6, ca:17, pharmacy:43, none:6}[stop]
+  const bird = el('parcel')
+  bird.style.transform = 'translateX(' + end + '%)'
+  el('shopState').textContent = stop === 'pharmacy' ? 'Accepted' :
+    stop === 'none' || el('ca').dataset.state === 'unknown' ? 'Review' : 'On hold'
+  for (const a of animations) a.cancel()
+  animations = []
+  if (!reduced.matches && stop !== 'none') {
+    const fly = (id,frames,duration) => el(id).animate(
+      frames.map(transform => ({transform})),
+      {duration,iterations:Infinity,easing:'ease-in-out',direction:'alternate'})
+    animations = [
+      fly('parcel', ['translate(' + Math.max(-4,end-18) + '%, 4%) rotate(-4deg)',
+        'translate(' + end + '%, -4%) rotate(2deg)'], 2450),
+      fly('wing', ['rotate(-39deg) scaleY(.68)', 'rotate(6deg)'], 580),
+      fly('letter', ['rotate(12deg)','rotate(31deg)'], 840)
+    ]
   }
-  const width = el('scene').clientWidth
-  const end = {base:.295, ca:.555, pharmacy:.805}[stop] * width - parcel.clientWidth / 2
-  const to = x => 'translateX(' + x + 'px) rotate(-8deg)'
-  const start = width * .17 - parcel.clientWidth / 2
-  const duration = stop === 'base' ? 2350 : 3650
-  animation = parcel.animate([
-    {transform:to(start), opacity:0},
-    {transform:to(start), opacity:1, offset:.09},
-    {transform:to(end), opacity:1, offset:.64},
-    {transform:to(end), opacity:1, offset:.92},
-    {transform:to(end), opacity:0}
-  ], {duration, iterations:Infinity})
-  if (paused) animation.currentTime = duration * .72
   playback()
 }
 
@@ -124,14 +122,11 @@ function draw(result, error = '') {
   gate('base', r4)
   gate('ca', ca)
   el('scene').dataset.stop = error ? 'none' : r4 !== 'pass' ? 'base' : ca !== 'pass' ? 'ca' : 'pharmacy'
-  el('try').hidden = !sample && !before
-  el('try').textContent = before ? 'Review change ↓' : 'Read correction note ↓'
-  el('see').hidden = !el('try').hidden
   el('summary').textContent = data.profile.release + ' ' + status[r4] + ' · CA ' + status[ca]
   let message = ca === 'pass' ? 'Patient passes both checks.' : 'This record goes beyond the checks shown here.'
   if (issues.length) message = issues[0].rule === 'canada' ? 'Group rejected.' : issueText(issues[0])
   el('why').textContent = error || message
-  el('origin').textContent = sample ? 'Java sample' : 'In browser'
+  el('origin').textContent = sample ? 'Sample prescription' : 'On this device'
   el('error').textContent = error
   editor.setAttribute('aria-invalid', String(!!error))
   const ref = record?.subject?.reference
@@ -176,18 +171,46 @@ function readEditor() {
     ? 'Enter valid JSON to check this record.' : 'Use a MedicationRequest resource.')
 }
 
+function quiz({note,expected,suggestion}) {
+  el('clue').textContent = note.replace(/Patient\/([a-z])/g, (_, first) => first.toUpperCase())
+  const refs = [...new Set(note.match(/\bPatient\/[A-Za-z0-9-]+\b/g))]
+  const feedback = el('feedback')
+  feedback.textContent = before ? 'Sample updated.' : ''
+  el('answers').replaceChildren()
+  for (const ref of [...refs, null]) {
+    const label = ref?.slice('Patient/'.length)
+    const button = node('button', label ? label[0].toUpperCase() + label.slice(1) : 'Can’t tell')
+    if (before && ref === expected) button.setAttribute('aria-pressed','true')
+    button.onclick = () => {
+      const correct = ref === expected
+      if (correct && ref && sample && ref === suggestion.reference) applySuggestion()
+      feedback.textContent = !correct ? 'Try again. Check who the order is for.' :
+        !ref ? 'Right. Leave the chart unchanged.' : before ? 'Correct. Sample updated.' : 'Correct. Your JSON is unchanged.'
+    }
+    el('answers').append(button)
+  }
+}
+
+function applySuggestion() {
+  const {expected, suggestion} = lab.notes[noteIndex]
+  if (!sample || !expected || suggestion.reference !== expected) return
+  before = sample
+  setRecord({...record, subject:{reference:expected}})
+}
+
 function correction() {
+  quiz(lab.notes[noteIndex])
   const {note, literal, suggestion} = lab.notes[noteIndex]
   el('noteIndex').textContent = 'Note ' + (noteIndex + 1) + ' of ' + lab.notes.length
   el('note').textContent = note
   el('literal').textContent = literal ?? 'No change'
   el('suggest').textContent = suggestion.reference ?? 'No change'
-  el('reason').textContent = suggestion.reason
+  el('reason').textContent = suggestion.reason.replace(/; (.)/g, (_, c) => '. ' + c.toUpperCase())
   const old = lab.samples[before || sample]?.record.subject?.reference ?? 'Missing'
   el('diff').textContent = old + ' → ' + (suggestion.reference || old)
   el('diff').hidden = !suggestion.reference || !(sample || before)
   el('apply').hidden = !suggestion.reference || !!before
-  el('apply').disabled = !sample
+  el('apply').disabled = !sample || suggestion.reference !== lab.notes[noteIndex].expected
   el('undo').hidden = !before
   el('applied').textContent = before ? 'Applied to the sample.' : !suggestion.reference ?
     'No confirmed chart. Keep the original subject.' : !sample ? 'Reset to a sample to try the change.' : ''
@@ -242,22 +265,20 @@ async function start() {
   editor.oninput = readEditor
   el('motion').onclick = () => { paused = !paused; playback() }
   reduced.onchange = () => { paused = reduced.matches; playback(); route() }
-  for (const id of ['prev','next']) el(id).onclick = () => {
+  el('explain').onclick = () => { el('method').open = true }
+  for (const id of ['prev','next','backNote','moreNote']) el(id).onclick = () => {
     if (before) reset(before)
-    noteIndex = (noteIndex + (id === 'next' ? 1 : -1) + lab.notes.length) % lab.notes.length
+    noteIndex = (noteIndex + (['next','moreNote'].includes(id) ? 1 : -1) + lab.notes.length) % lab.notes.length
     correction()
   }
   el('apply').onclick = () => {
-    if (!sample) return
-    before = sample
-    setRecord({...record, subject:{reference:lab.notes[noteIndex].suggestion.reference}})
+    applySuggestion()
     el('scene').scrollIntoView({block:'center'})
   }
   el('undo').onclick = () => reset(before)
   el('load').hidden = true
   el('lab').hidden = false
   reset()
-  new ResizeObserver(route).observe(el('scene'))
 }
 
 start().catch(() => {

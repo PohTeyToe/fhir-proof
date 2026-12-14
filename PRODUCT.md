@@ -1,4 +1,4 @@
-# A prescription that passes one check and fails another
+# Rx Relay
 
 **Register** Product.
 
@@ -14,10 +14,10 @@ A developer testing an e-prescribing integration can find out why a prescription
 
 ## Follow the prescription
 
-1. Read "FHIR R4 allows groups. CA Baseline requires a patient." The linked [R4 subject definition](https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.subject) and [Canadian draft](https://github.com/HL7-Canada/ca-baseline/blob/c3c630dc1c94e5c0d002cd123d2e4afabb101ae6/input/resources/structuredefinition-profile-medicationrequest.json#L113-L119) supply that finding.
-2. Watch the illustrated prescription stop. Use Patient, Group or Missing to change the subject and the result at once.
+1. Read "FHIR allows groups. This pharmacy needs a patient." The linked [R4 subject definition](https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.subject) and [Canadian draft](https://github.com/HL7-Canada/ca-baseline/blob/c3c630dc1c94e5c0d002cd123d2e4afabb101ae6/input/resources/structuredefinition-profile-medicationrequest.json#L113-L119) supply that finding.
+2. Watch a blue jay carry the order toward a fictional lakeside pharmacy that checks the draft profile. Use Patient, Group or Missing to change the subject and the result at once.
 3. Paste a synthetic order. Read the rule beside the broken field. Edit the order and copy the result.
-4. Open a correction note on the sample. Inspect the suggested subject and try it.
+4. Decide whose chart the clerk meant. Compare your reading with the frozen answer, then inspect and try the recorded suggestion.
 
 ## Acceptance
 
@@ -34,6 +34,6 @@ A developer testing an e-prescribing integration can find out why a prescription
 
 PathoScan makes a failure visible before the instructions. Luca Theory lets a gesture change the answer. Permalution carries a selection into a form. Philantrix puts the actual working document on screen. Here the illustration, rules and editor must follow one record.
 
-Refund Once shows the precise point of failure. Length Drift keeps the evidence beside the control. Autonomy Dial lets the reader try a different policy immediately. Use those ideas in one hand-drawn route on warm paper. Keep the editor and source passages below it.
+Refund Once shows the precise point of failure. Length Drift keeps the evidence beside the control. Autonomy Dial lets the reader try a different policy immediately. PolicyMe ties the choice to a person and gives the scene room to move. ShyftLabs puts a technical diagram first. Start with a person and a delivery here. Keep the editor, scores and source passages below it.
 
 Quminex opens with a timeline of workers. The old FHIR Proof opens with a perfect score on planted errors. Neither tells a developer what to try first. Keep the benchmark in the repository. No run matrix, introductory essay, fake server traffic or claim that a partial check certifies an order.

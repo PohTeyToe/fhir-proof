@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>FHIR Proof · Prescription checker</title>
+  <title>Rx Relay · Prescription checker</title>
   <meta name="description" content="Change the subject of a synthetic prescription and see where the Canadian Baseline draft differs from FHIR.">
   <link rel="icon" href="rx.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
@@ -12,49 +12,59 @@
 </head>
 <body>
   <header class="wrap">
-    <strong>FHIR Proof</strong>
-    <span>Prescription checker</span>
-    <nav><a href="#record" id="paste">Paste JSON</a><a rel="noreferrer" href="https://github.com/PohTeyToe/fhir-proof">Code ↗</a></nav>
+    <a class="brand" href="#"><img src="rx.svg" alt="">Rx Relay</a>
+    <nav><a href="#record">Prescription</a><a href="#notes">Corrections</a><a href="#method" id="explain">Method</a>
+      <a class="primary" href="#record" id="paste"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"/></svg>Paste JSON</a></nav>
   </header>
-  <main class="wrap">
-    <h1>FHIR <span data-release></span> allows groups.<br>CA Baseline requires <em>a patient.</em></h1>
+  <main>
     <div id="load" role="status">Loading prescription…</div>
     <noscript>This checker needs JavaScript.</noscript>
     <div id="lab" hidden>
-      <section class="bench" aria-label="Test a prescription">
-        <div class="control">
+      <section class="hero" aria-label="Test a prescription">
+        <div class="wrap intro">
+          <h1>FHIR allows groups.<br>This pharmacy<br>needs <em>a patient.</em></h1>
           <div class="choices" role="group" aria-label="Replace the subject">
             <button value="Patient"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2q0-6 8-6t8 6v2"/></svg>Patient</button>
             <button value="Group"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.8"/><path d="M2 21v-2q0-6 7-6t7 6v2M16 4a3.5 3.5 0 0 1 0 7m2 3q4 1 4 5v2"/></svg>Group</button>
             <button value="Missing"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>Missing</button>
           </div>
-          <div class="field"><span>subject.reference</span><code id="reference"></code></div>
+          <div class="gates">
+            <div class="gate" id="base">
+              <a class="source" id="baseSource" target="_blank" rel="noreferrer">FHIR <span data-release></span> ↗</a>
+              <div><span class="signal" aria-hidden="true"></span><b></b></div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="gate" id="ca">
+              <a class="source" id="caSource" target="_blank" rel="noreferrer">CA Baseline <span id="draft"></span> ↗</a>
+              <div><span class="signal" aria-hidden="true"></span><b></b></div>
+            </div>
+          </div>
+          <small><span id="origin"></span> · Selected checks only</small>
         </div>
-        <div class="scene" id="scene" aria-label="Illustration of selected checks">
+        <div class="scene" id="scene" aria-label="Illustrated prescription delivery">
+          <img class="store" src="pharmacy.svg" alt="">
+          <div id="sign"><span id="shopState"></span></div>
+          <div id="parcel" aria-hidden="true"><img src="jay.svg" alt=""><img id="wing" src="wing.svg" alt=""><img id="letter" src="rx.svg" alt=""></div>
           <button id="motion"><span aria-hidden="true"></span><span id="playLabel">Pause</span></button>
-          <div class="route" aria-hidden="true"><div id="cleared"></div></div>
-          <div class="shop clinic"><img src="clinic.svg" alt=""><span>Clinic</span></div>
-          <div class="shop pharmacy"><img src="pharmacy.svg" alt=""><span>Pharmacy</span></div>
-          <div class="gate base" id="base">
-            <a class="source" id="baseSource" target="_blank" rel="noreferrer">FHIR <span data-release></span> ↗</a>
-            <div class="signal" aria-hidden="true"></div><b></b>
-          </div>
-          <div class="gate canada" id="ca">
-            <a class="source" id="caSource" target="_blank" rel="noreferrer">CA Baseline ↗<small id="draft"></small></a>
-            <div class="signal" aria-hidden="true"></div><b></b>
-          </div>
-          <div id="parcel" aria-hidden="true"><img src="rx.svg" alt=""></div>
-        </div>
-        <div class="caption">
-          <div><span id="why" role="status"></span><small><span id="origin"></span> · Selected checks only</small></div>
-          <a id="try" href="#notes">Read correction note ↓</a>
-          <a id="see" href="#record" hidden>Inspect JSON ↓</a>
         </div>
       </section>
+      <div class="wrap">
+      <section id="clerk">
+        <div class="slip">
+          <div class="noteHead"><span>Clerk’s note</span><div><button id="backNote" aria-label="Previous clerk note">←</button><button id="moreNote" aria-label="Next clerk note">→</button></div></div>
+          <p id="clue"></p>
+        </div>
+        <div class="quiz">
+          <h2>Whose prescription is it?</h2>
+          <div id="answers"></div>
+          <div class="feedback"><span id="feedback" role="status"></span><a href="#notes" id="try">Compare with AI ↓</a></div>
+        </div>
+      </section>
+      <div class="field"><span>subject.reference</span><code id="reference"></code><span id="why" role="status"></span></div>
       <section class="work" id="record" aria-label="Record and findings">
         <div class="editor">
           <div class="bar"><h2>MedicationRequest</h2><button id="reset">Reset</button><button id="copy">Copy JSON</button></div>
-          <label for="json">Synthetic only. Checked locally.</label>
+          <label for="json">Synthetic records only. Edits stay on this device.</label>
           <textarea id="json" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="error"></textarea>
           <p role="alert" id="error"></p>
         </div>
@@ -80,12 +90,14 @@
         </div>
       </section>
       <details id="method"><summary>How Java and Spring AI fit in</summary>
+        <p>The illustrated pharmacy is fictional. It tests a draft restriction, without sending anything to a real pharmacy.</p>
         <p><a href="https://github.com/PohTeyToe/fhir-proof/blob/main/src/main/java/dev/fhirproof/Prescription.java">Spring Boot</a> checks the samples and saves the results. The browser checks edits locally. Both check required fields, choices, top-level shapes, selected codes and the literal subject type. The Canadian check only adds the draft's subject restriction.</p>
         <p>A pass covers this subset only. No server receives the order. This page never resolves references, checks clinical decisions or certifies a profile.</p>
         <p><a href="https://github.com/PohTeyToe/fhir-proof/blob/main/src/main/java/dev/fhirproof/Corrections.java">Spring AI</a> reads the sample notes in a separate run. The matcher selects a chart only when it finds one distinct patient reference. Both get credit for withholding a change when the note is unclear. The examples are hand-written. The model makes no conformance decisions.</p>
       </details>
+      </div>
     </div>
   </main>
-  <footer class="wrap">I built this from the <a href="https://devstaff.ca/job-openings/">job posting</a> with AI agents as my dev team. Venuiti and DevStaff weren't involved.</footer>
+  <footer class="wrap">I built this from the <a href="https://devstaff.ca/job-openings/">job posting</a> with AI agents as my dev team. Venuiti and DevStaff weren't involved. <a href="https://github.com/PohTeyToe/fhir-proof">Source code ↗</a></footer>
 </body>
 </html>

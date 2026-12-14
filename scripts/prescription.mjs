@@ -19,7 +19,7 @@ let model = 0, literal = 0
 for (const [i, {note, expected}] of cases.entries()) {
   const refs = [...new Set(note.match(/\bPatient\/[A-Za-z0-9-]+\b/g))]
   const guess = refs.length === 1 ? refs[0] : null
-  assert.deepEqual(lab.notes[i], {note, literal:guess, suggestion:replies[i]})
+  assert.deepEqual(lab.notes[i], {note, expected, literal:guess, suggestion:replies[i]})
   assert.ok(replies[i].reference === null || refs.includes(replies[i].reference))
   if (guess === expected) literal++
   if (replies[i].reference === expected) model++

@@ -1,4 +1,4 @@
-# FHIR Proof
+# Rx Relay
 
 [Try the prescription checker](https://fhir-proof.vercel.app/). Change Group to Patient, then remove the subject. Paste a made-up MedicationRequest, edit a field and follow the failed rule to the spec. Never paste real patient information.
 
@@ -8,7 +8,7 @@ I built this from the [AI + Java Developer posting](https://devstaff.ca/job-open
 
 For MedicationRequest.subject, [FHIR R4](https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.subject) requires a single reference and allows Patient or Group. [HL7 Canada's draft](https://github.com/HL7-Canada/ca-baseline/blob/c3c630dc1c94e5c0d002cd123d2e4afabb101ae6/input/resources/structuredefinition-profile-medicationrequest.json#L113-L119) narrows the target to its Patient profile. A group clears the base check and fails that restriction. The draft is a test case. This demo makes no claim about any deployed pharmacy, national mandate or certification.
 
-The clinic, order, pharmacy and notes are fictional. The animation illustrates the first failure. No prescription travels anywhere. [Spring Boot](src/main/java/dev/fhirproof/Proof.java) runs [the Java checker](src/main/java/dev/fhirproof/Prescription.java) and exports [the examples and their results](site/data/lab.json). The public site is static. It verifies the samples against [the browser checker](site/prescription.mjs) before showing them. Edits stay in the tab. Locally, POST a synthetic order to `/api/prescription` for a fresh Java result.
+The order, pharmacy and notes are fictional. The blue jay moves closer to the pharmacy when both checks pass. No prescription travels anywhere. [Spring Boot](src/main/java/dev/fhirproof/Proof.java) runs [the Java checker](src/main/java/dev/fhirproof/Prescription.java) and exports [the examples and their results](site/data/lab.json). The public site is static. It verifies the samples against [the browser checker](site/prescription.mjs) before showing them. Edits stay in the tab. Locally, POST a synthetic order to `/api/prescription` for a fresh Java result.
 
 A pass means the selected checks succeeded. The checker tests required fields, exclusive choices, top-level JSON shapes, closed status, intent and priority codes, and the subject's literal target type. Only that last target restriction changes for Canada. It does not fetch the Patient or validate its profile. It does not run a full FHIR validator or assess clinical safety.
 
@@ -16,7 +16,7 @@ Green requires a readable Patient or Group reference and a simple order with a t
 
 ## What the model contributes
 
-Open **Read correction note**. A clerk can mention a parent and a recipient in the same note. The [Spring AI client](src/main/java/dev/fhirproof/Corrections.java) asks Claude to select the intended chart or abstain. Java checks that every proposed reference occurs in its own note. You can inspect the change, apply it to the sample and undo it. No model decides conformance or processes visitor input.
+Answer **Whose prescription is it?** and open **Compare with AI**. The opening note shortens references to names. The comparison shows the exact note. A correct answer updates the sample only if it agrees with both the frozen key and the recorded suggestion. A clerk can mention a parent and a recipient in the same note. The [Spring AI client](src/main/java/dev/fhirproof/Corrections.java) asks Claude to select the intended chart or abstain. Java checks that every proposed reference occurs in its own note. You can inspect the change, apply it to the sample and undo it. No model decides conformance or processes visitor input.
 
 I froze the [notes and key](bench/notes.json) in [45bcd67](https://github.com/PohTeyToe/fhir-proof/commit/45bcd67) before inference. [One recorded call](bench/transcript-1797229688291.json) contains the system instruction, input without labels and raw answer. Claude Sonnet 5.5 matched **12 of 12** answers. A rule that picks the only distinct patient reference, abstaining otherwise, matched **4 of 12**. An exact match includes correctly abstaining. These are hand-written examples that stress ambiguity and negation. A stronger parser could close the gap. The original model-generated field plan added no checks, as documented below.
 

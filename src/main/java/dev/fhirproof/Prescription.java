@@ -11,7 +11,7 @@ final class Prescription {
     record Issue(String field, String rule) {}
     record Result(String r4, String ca, List<Issue> issues) {}
     record Sample(JsonNode record, Result result) {}
-    record Note(String note, String literal, Corrections.Suggestion suggestion) {}
+    record Note(String note, String expected, String literal, Corrections.Suggestion suggestion) {}
 
     private static final Pattern LITERAL = Pattern.compile(
         "^(?:https?://[^/\\s?#]+/(?:[^/\\s?#]+/)*)?([A-Z][A-Za-z0-9]*)/[A-Za-z0-9.-]{1,64}(?:/_history/[A-Za-z0-9.-]{1,64})?$");
@@ -88,7 +88,7 @@ final class Prescription {
             String match = Corrections.literal(e.note());
             if (Objects.equals(match, e.expected())) literal++;
             if (Objects.equals(answers[i].reference(), e.expected())) model++;
-            notes.add(new Note(e.note(), match, answers[i]));
+            notes.add(new Note(e.note(), e.expected(), match, answers[i]));
         }
         var samples = new TreeMap<String, Sample>();
         var group = JSON.readTree("""

@@ -1,7 +1,7 @@
-# Follow the prescription
+# Rx Relay
 
-A developer skimming a link on a phone in daylight between meetings needs to read the failure before the screen dims. Give the page warm paper, dark plum ink and generous type. Use violet for controls, amber for the prescription in transit, green for passed checks and vermilion for failures. Pair each state with a symbol and a word.
+A developer skimming a link on a phone in daylight between meetings should be able to change the prescription before the screen dims.
 
-Manrope sets labels and the headline. IBM Plex Mono sets literal values and paths. Draw the clinic and pharmacy as small illustrated storefronts on a shared route. Keep the subject control next to that route. The letter spacing, shadows and line weights should make the prescription legible at phone scale.
+Make the first view feel like a Canadian travel poster. Use cream paper, deep lake blue and a red pharmacy awning. A blue jay carries an amber prescription. The sign changes with the verdict, and the bird brings the letter closer when both checks pass. Pause freezes the flight. Reduced motion holds a still pose.
 
-On narrow screens keep both checkpoints in view, stack the editor and its findings, and wrap long paths. Pause freezes the delivery in place. Reduced motion shows the outcome without a transition.
+Manrope sets the question and choices. IBM Plex Mono sets literal fields. Keep the sample note and chart choices above the wire record. Put the code, score and limits next to what they explain. On a phone the sky continues down into the scene, both checks stay visible, and long references wrap.

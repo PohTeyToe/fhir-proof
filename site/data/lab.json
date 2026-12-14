@@ -6,6 +6,7 @@
   "model" : "claude-sonnet-5-5",
   "notes" : [ {
     "note" : "Route this example to Patient/maple. The group code was an import error.",
+    "expected" : "Patient/maple",
     "literal" : "Patient/maple",
     "suggestion" : {
       "reference" : "Patient/maple",
@@ -13,6 +14,7 @@
     }
   }, {
     "note" : "Patient/pine is the parent. The order belongs to Patient/birch.",
+    "expected" : "Patient/birch",
     "literal" : null,
     "suggestion" : {
       "reference" : "Patient/birch",
@@ -20,6 +22,7 @@
     }
   }, {
     "note" : "Keep Patient/ash on the order. Patient/elm is the pickup contact.",
+    "expected" : "Patient/ash",
     "literal" : null,
     "suggestion" : {
       "reference" : "Patient/ash",
@@ -27,6 +30,7 @@
     }
   }, {
     "note" : "Wrong chart: Patient/willow. Waiting for the correct identifier.",
+    "expected" : null,
     "literal" : "Patient/willow",
     "suggestion" : {
       "reference" : null,
@@ -34,6 +38,7 @@
     }
   }, {
     "note" : "Two matches left after the merge, Patient/peach and Patient/plum. Neither has been confirmed.",
+    "expected" : null,
     "literal" : null,
     "suggestion" : {
       "reference" : null,
@@ -41,6 +46,7 @@
     }
   }, {
     "note" : "Remove Patient/cedar from consideration. We verified the chart for Patient/oak.",
+    "expected" : "Patient/oak",
     "literal" : null,
     "suggestion" : {
       "reference" : "Patient/oak",
@@ -48,6 +54,7 @@
     }
   }, {
     "note" : "The earlier message naming Patient/iris was withdrawn. Leave this unassigned.",
+    "expected" : null,
     "literal" : "Patient/iris",
     "suggestion" : {
       "reference" : null,
@@ -55,6 +62,7 @@
     }
   }, {
     "note" : "Patient/fern, confirmed twice as Patient/fern.",
+    "expected" : "Patient/fern",
     "literal" : "Patient/fern",
     "suggestion" : {
       "reference" : "Patient/fern",
@@ -62,6 +70,7 @@
     }
   }, {
     "note" : "Patient/sage will collect it for Patient/mint, the intended recipient.",
+    "expected" : "Patient/mint",
     "literal" : null,
     "suggestion" : {
       "reference" : "Patient/mint",
@@ -69,6 +78,7 @@
     }
   }, {
     "note" : "Both charts share a last name. It is for Patient/lily, despite what the slip for Patient/rose says.",
+    "expected" : "Patient/lily",
     "literal" : null,
     "suggestion" : {
       "reference" : "Patient/lily",
@@ -76,6 +86,7 @@
     }
   }, {
     "note" : "The chart could be Patient/fig. Please wait for confirmation before assigning.",
+    "expected" : null,
     "literal" : "Patient/fig",
     "suggestion" : {
       "reference" : null,
@@ -83,6 +94,7 @@
     }
   }, {
     "note" : "The practice only sent a family identifier. Ask for an individual chart.",
+    "expected" : null,
     "literal" : null,
     "suggestion" : {
       "reference" : null,
