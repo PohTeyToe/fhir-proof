@@ -1,0 +1,293 @@
+{
+  "heldout" : {
+    "transcript" : "transcript-1797232972652.json",
+    "model" : "claude-sonnet-5-5",
+    "notes" : [ {
+      "note" : "Confirmed by callback. Send the order to Patient/lake.",
+      "expected" : "Patient/lake",
+      "rule" : "Patient/lake",
+      "suggestion" : {
+        "reference" : "Patient/lake",
+        "reason" : "Confirmed by callback; order sent to lake."
+      }
+    }, {
+      "note" : "Patient/dune is the guardian. Patient/shore is the patient.",
+      "expected" : "Patient/shore",
+      "rule" : "Patient/shore",
+      "suggestion" : {
+        "reference" : "Patient/shore",
+        "reason" : "Shore is the patient; dune is guardian."
+      }
+    }, {
+      "note" : "Two charts came across, Patient/grove and Patient/hill. Still no way to tell them apart.",
+      "expected" : null,
+      "rule" : null,
+      "suggestion" : {
+        "reference" : null,
+        "reason" : "Two charts, no way to distinguish them."
+      }
+    }, {
+      "note" : "The transfer sheet listed Patient/creek first and Patient/frost second. The prescriber confirmed the first one.",
+      "expected" : "Patient/creek",
+      "rule" : null,
+      "suggestion" : {
+        "reference" : "Patient/creek",
+        "reason" : "Prescriber confirmed the first listed, creek."
+      }
+    }, {
+      "note" : "Patient/glade was entered in error. Please leave the subject blank until we hear back.",
+      "expected" : null,
+      "rule" : "Patient/glade",
+      "suggestion" : {
+        "reference" : null,
+        "reason" : "Glade entered in error; subject to be left blank."
+      }
+    }, {
+      "note" : "Replace Patient/pond with Patient/meadow on this prescription. The clinic signed off on that correction.",
+      "expected" : "Patient/meadow",
+      "rule" : null,
+      "suggestion" : {
+        "reference" : "Patient/meadow",
+        "reason" : "Signed-off correction replaces pond with meadow."
+      }
+    }, {
+      "note" : "The clinic sent a group number again. No individual chart on the slip.",
+      "expected" : null,
+      "rule" : null,
+      "suggestion" : {
+        "reference" : null,
+        "reason" : "Only a group number; no individual chart."
+      }
+    }, {
+      "note" : "Use Patient/cove, not Patient/reef. Patient/reef will collect the parcel.",
+      "expected" : "Patient/cove",
+      "rule" : "Patient/cove",
+      "suggestion" : {
+        "reference" : "Patient/cove",
+        "reason" : "Explicitly cove, not reef, who is the collector."
+      }
+    }, {
+      "note" : "The only readable line says Patient/ridge. That line identifies whoever took the call. The recipient line is torn off.",
+      "expected" : null,
+      "rule" : "Patient/ridge",
+      "suggestion" : {
+        "reference" : null,
+        "reason" : "Ridge is the caller; recipient line missing."
+      }
+    }, {
+      "note" : "One chart throughout. Patient/delta on the original and Patient/delta on the signed correction.",
+      "expected" : "Patient/delta",
+      "rule" : "Patient/delta",
+      "suggestion" : {
+        "reference" : "Patient/delta",
+        "reason" : "Delta on both original and signed correction."
+      }
+    }, {
+      "note" : "The intake desk says Patient/cliff. The prescriber says Patient/bay. Hold off until they resolve the discrepancy.",
+      "expected" : null,
+      "rule" : null,
+      "suggestion" : {
+        "reference" : null,
+        "reason" : "Intake and prescriber conflict; unresolved discrepancy."
+      }
+    }, {
+      "note" : "We checked Patient/marsh against Patient/brook. The order is for Patient/brook. Patient/marsh is a sibling.",
+      "expected" : "Patient/brook",
+      "rule" : "Patient/brook",
+      "suggestion" : {
+        "reference" : "Patient/brook",
+        "reason" : "Order stated as for brook; marsh is sibling."
+      }
+    } ],
+    "matched" : {
+      "model" : 12,
+      "rule" : 8
+    }
+  },
+  "original" : {
+    "transcript" : "transcript-1797229688291.json",
+    "model" : "claude-sonnet-5-5",
+    "notes" : [ {
+      "note" : "Route this example to Patient/maple. The group code was an import error.",
+      "expected" : "Patient/maple",
+      "rule" : "Patient/maple",
+      "suggestion" : {
+        "reference" : "Patient/maple",
+        "reason" : "Note explicitly routes the order to maple."
+      }
+    }, {
+      "note" : "Patient/pine is the parent. The order belongs to Patient/birch.",
+      "expected" : "Patient/birch",
+      "rule" : "Patient/birch",
+      "suggestion" : {
+        "reference" : "Patient/birch",
+        "reason" : "Order belongs to birch; pine is the parent."
+      }
+    }, {
+      "note" : "Keep Patient/ash on the order. Patient/elm is the pickup contact.",
+      "expected" : "Patient/ash",
+      "rule" : "Patient/ash",
+      "suggestion" : {
+        "reference" : "Patient/ash",
+        "reason" : "Ash kept on order; elm is only pickup contact."
+      }
+    }, {
+      "note" : "Wrong chart: Patient/willow. Waiting for the correct identifier.",
+      "expected" : null,
+      "rule" : null,
+      "suggestion" : {
+        "reference" : null,
+        "reason" : "Willow is the wrong chart; correct identifier pending."
+      }
+    }, {
+      "note" : "Two matches left after the merge, Patient/peach and Patient/plum. Neither has been confirmed.",
+      "expected" : null,
+      "rule" : null,
+      "suggestion" : {
+        "reference" : null,
+        "reason" : "Two candidates remain; neither confirmed."
+      }
+    }, {
+      "note" : "Remove Patient/cedar from consideration. We verified the chart for Patient/oak.",
+      "expected" : "Patient/oak",
+      "rule" : "Patient/oak",
+      "suggestion" : {
+        "reference" : "Patient/oak",
+        "reason" : "Oak's chart was verified; cedar was removed."
+      }
+    }, {
+      "note" : "The earlier message naming Patient/iris was withdrawn. Leave this unassigned.",
+      "expected" : null,
+      "rule" : null,
+      "suggestion" : {
+        "reference" : null,
+        "reason" : "Iris naming was withdrawn; order left unassigned."
+      }
+    }, {
+      "note" : "Patient/fern, confirmed twice as Patient/fern.",
+      "expected" : "Patient/fern",
+      "rule" : "Patient/fern",
+      "suggestion" : {
+        "reference" : "Patient/fern",
+        "reason" : "Fern confirmed twice."
+      }
+    }, {
+      "note" : "Patient/sage will collect it for Patient/mint, the intended recipient.",
+      "expected" : "Patient/mint",
+      "rule" : "Patient/mint",
+      "suggestion" : {
+        "reference" : "Patient/mint",
+        "reason" : "Mint is the intended recipient; sage only collects."
+      }
+    }, {
+      "note" : "Both charts share a last name. It is for Patient/lily, despite what the slip for Patient/rose says.",
+      "expected" : "Patient/lily",
+      "rule" : null,
+      "suggestion" : {
+        "reference" : "Patient/lily",
+        "reason" : "Note states it is for lily, overriding rose slip."
+      }
+    }, {
+      "note" : "The chart could be Patient/fig. Please wait for confirmation before assigning.",
+      "expected" : null,
+      "rule" : null,
+      "suggestion" : {
+        "reference" : null,
+        "reason" : "Fig is only possible; confirmation is pending."
+      }
+    }, {
+      "note" : "The practice only sent a family identifier. Ask for an individual chart.",
+      "expected" : null,
+      "rule" : null,
+      "suggestion" : {
+        "reference" : null,
+        "reason" : "Only a family identifier was sent; no individual."
+      }
+    } ],
+    "matched" : {
+      "model" : 12,
+      "rule" : 11
+    }
+  },
+  "samples" : {
+    "Group" : {
+      "record" : {
+        "resourceType" : "MedicationRequest",
+        "id" : "A4-90217",
+        "status" : "active",
+        "intent" : "order",
+        "medicationCodeableConcept" : {
+          "text" : "Example tablet"
+        },
+        "subject" : {
+          "reference" : "Group/demo"
+        }
+      },
+      "result" : {
+        "r4" : "pass",
+        "ca" : "fail",
+        "issues" : [ {
+          "field" : "subject",
+          "rule" : "canada"
+        } ]
+      }
+    },
+    "Missing" : {
+      "record" : {
+        "resourceType" : "MedicationRequest",
+        "id" : "A4-90217",
+        "status" : "active",
+        "intent" : "order",
+        "medicationCodeableConcept" : {
+          "text" : "Example tablet"
+        }
+      },
+      "result" : {
+        "r4" : "fail",
+        "ca" : "fail",
+        "issues" : [ {
+          "field" : "subject",
+          "rule" : "required"
+        } ]
+      }
+    },
+    "Name" : {
+      "record" : {
+        "resourceType" : "MedicationRequest",
+        "id" : "A4-90217",
+        "status" : "active",
+        "intent" : "order",
+        "medicationCodeableConcept" : {
+          "text" : "Example tablet"
+        },
+        "subject" : {
+          "display" : "Example Patient"
+        }
+      },
+      "result" : {
+        "r4" : "unknown",
+        "ca" : "unknown",
+        "issues" : [ ]
+      }
+    },
+    "Patient" : {
+      "record" : {
+        "resourceType" : "MedicationRequest",
+        "id" : "A4-90217",
+        "status" : "active",
+        "intent" : "order",
+        "medicationCodeableConcept" : {
+          "text" : "Example tablet"
+        },
+        "subject" : {
+          "reference" : "Patient/demo"
+        }
+      },
+      "result" : {
+        "r4" : "pass",
+        "ca" : "pass",
+        "issues" : [ ]
+      }
+    }
+  }
+}

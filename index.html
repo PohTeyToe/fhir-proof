@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Rx Relay · Can the pharmacy verify the chart?</title>
+  <meta name="description" content="Try a name, a Patient link or a Group in a fictional e-prescription. Compare the FHIR R4 subject check with the Canadian Baseline draft.">
+  <link rel="icon" href="rx.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="#"><img src="rx.svg" alt="">Rx Relay</a>
+    <nav><a href="#record">Prescription</a><a href="#notes">Corrections</a><a href="#method" id="explain">Method</a>
+      <a class="primary" href="#record" id="paste"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"/></svg>Paste JSON</a></nav>
+  </header>
+  <main>
+    <div id="load" role="status">Loading prescription…</div>
+    <noscript>This checker needs JavaScript.</noscript>
+    <div id="lab" hidden>
+      <section class="hero" aria-label="Test a prescription">
+        <div class="wrap intro">
+          <a class="artifact" href="https://venuitihealth.com/eprescribing/#e-prescribing-canada" target="_blank" rel="noreferrer">Venuiti’s sample e-Rx <span id="slip"></span> ↗</a>
+          <h1></h1>
+          <p class="lede"></p>
+          <div class="choices" role="group" aria-label="Replace the subject">
+            <button value="Name"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M5 16q4-6 8 0m2-6h4m-4 4h3"/></svg>Name only</button>
+            <button value="Patient"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2q0-6 8-6t8 6v2"/></svg>Patient</button>
+            <button value="Group"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.8"/><path d="M2 21v-2q0-6 7-6t7 6v2M16 4a3.5 3.5 0 0 1 0 7m2 3q4 1 4 5v2"/></svg>Group</button>
+            <button value="Missing"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>Missing</button>
+          </div>
+          <div class="gates">
+            <div class="gate" id="base">
+              <a class="source" id="baseSource" target="_blank" rel="noreferrer">FHIR <span data-release></span> ↗</a>
+              <div><span class="signal" aria-hidden="true"></span><b></b></div>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="gate" id="ca">
+              <a class="source" id="caSource" target="_blank" rel="noreferrer">CA Baseline <span id="draft"></span> ↗</a>
+              <div><span class="signal" aria-hidden="true"></span><b></b></div>
+            </div>
+          </div>
+          <small><span id="origin"></span> · Selected checks only</small>
+        </div>
+        <div class="scene" id="scene" aria-label="Illustrated prescription delivery">
+          <img id="clouds" src="clouds.svg" alt="">
+          <svg id="flock" viewBox="0 0 160 92" aria-hidden="true"><path d="M62 36q18 0 24 14 8-16 24-16M6 79q13-3 22 8 3-12 16-16M123 9q11 0 17 8 3-10 15-12"/></svg>
+          <div id="smoke" aria-hidden="true"><i></i><i></i><i></i></div>
+          <img class="store" src="pharmacy.svg" alt="">
+          <div class="crossing" aria-hidden="true"><div id="barrier"></div></div>
+          <div id="sign"><span id="shopState"></span></div>
+          <div id="flight" aria-hidden="true">
+            <div id="parcel">
+              <img id="farWing" src="far-wing.svg" alt="">
+              <img src="jay.svg" alt="">
+              <img id="wing" src="wing.svg" alt="">
+              <img id="letter" src="rx.svg" alt="">
+            </div>
+          </div>
+          <svg id="rays" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4v16M18 18l11 11M4 50h16M18 82l11-11m42 0 11 11m-2-32h16M71 29l11-11"/></svg>
+          <button id="motion"><span aria-hidden="true"></span><span id="playLabel">Pause</span></button>
+        </div>
+      </section>
+      <div class="wrap">
+      <aside class="context" aria-label="Venuiti's public descriptions">
+        <p><a href="https://venuitihealth.com/eprescribing/#patient-safety" target="_blank" rel="noreferrer">“Structured prescriptions travel from EMR to pharmacy&nbsp;system”&nbsp;↗</a></p>
+        <p>Venuiti says ePrescription is <a href="https://venuitihealth.com/eprescribing/#canadian-health-standards" target="_blank" rel="noreferrer">built on Canada Health Infoway national standards&nbsp;↗</a>. Its testing tools offer <a href="https://venuitihealth.com/conformance-tooling/" target="_blank" rel="noreferrer">side-by-side spec comparisons&nbsp;↗</a>.</p>
+      </aside>
+      <section id="clerk">
+        <div class="slip">
+          <div class="noteHead"><span>Clerk’s note</span><div><button id="backNote" aria-label="Previous clerk note">←</button><button id="moreNote" aria-label="Next clerk note">→</button></div></div>
+          <p id="clue"></p>
+        </div>
+        <div class="quiz">
+          <h2>Whose prescription is it?</h2>
+          <div id="answers"></div>
+          <div class="feedback"><span id="feedback" role="status"></span><a href="#notes" id="try">Compare with AI ↓</a></div>
+        </div>
+      </section>
+      <div class="field"><span id="subjectField"></span><code id="reference"></code><span id="why" role="status"></span></div>
+      <section class="work" id="record" aria-label="Record and findings">
+        <div class="editor">
+          <div class="bar"><h2>MedicationRequest</h2><button id="reset">Reset</button><button id="copy">Copy JSON</button></div>
+          <label for="json">Synthetic records only. Edits stay on this device.</label>
+          <textarea id="json" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="error"></textarea>
+          <p role="alert" id="error"></p>
+        </div>
+        <div class="rules">
+          <div class="bar"><h2>Rules</h2><output id="summary"></output></div>
+          <div id="details"></div>
+        </div>
+      </section>
+      <section id="notes">
+        <div class="bar"><h2>Which chart did the clerk mean?</h2><a id="transcript" target="_blank" rel="noreferrer">Transcript ↗</a></div>
+        <p class="method">Exact matches with the answer key, including decisions to leave a chart alone. Pick a set to read the notes.</p>
+        <div class="sets" role="group" aria-label="Recorded corrections">
+          <button id="original">Original <span></span></button>
+          <button id="heldout">Held out <span></span></button>
+        </div>
+        <p class="method">I wrote the rule after seeing the original notes. Then I froze the rule, wrote and <a href="https://github.com/PohTeyToe/fhir-proof/commit/0da30ee">committed the new key</a>, and ran Claude once on the held-out set. Both sets are fictional.</p>
+        <div class="notesBody">
+          <div><div class="bar"><h3 id="noteIndex"></h3><button id="prev">← Previous</button><button id="next">Next →</button></div>
+            <blockquote id="note"></blockquote></div>
+          <div><dl>
+            <div><dt>Context rule</dt><dd id="rule"></dd></div>
+            <div><dt>Claude</dt><dd id="suggest"></dd></div>
+            <div><dt>Answer key</dt><dd id="expected"></dd></div>
+          </dl><p id="reason"></p><samp id="diff"></samp>
+          <button class="primary" id="apply">Apply to sample ↑</button>
+          <button id="undo" hidden>Undo</button>
+          <p id="applied" role="status"></p>
+          </div>
+        </div>
+      </section>
+      <details id="method"><summary>How Java and Spring AI fit in</summary>
+        <p>I used the number and the visible Patient line on <a href="https://venuitihealth.com/eprescribing/#e-prescribing-canada">Venuiti’s example slip</a>. I replaced the name and medication with fictional values and put the name in subject.display. The site shows the slip. This independent demo checks my example JSON. I haven’t tested Venuiti’s software or seen its messages.</p>
+        <p>The illustrated pharmacy and its delivery rules are fictional. I chose the Canadian Baseline draft to demonstrate a stricter subject check. I have no evidence that Venuiti uses that draft.</p>
+        <p><a href="https://github.com/PohTeyToe/fhir-proof/blob/main/src/main/java/dev/fhirproof/Prescription.java">Spring Boot</a> checks the samples and saves the results. The browser checks edits locally. Both check required fields, choices, top-level shapes, selected codes and the literal subject type. The Canadian check only adds the draft's subject restriction.</p>
+        <p>A pass covers this subset only. No server receives the order. This page never resolves references, checks clinical decisions or certifies a profile.</p>
+        <p><a href="https://github.com/PohTeyToe/fhir-proof/blob/main/src/main/java/dev/fhirproof/Corrections.java">Spring AI</a> reads the sample notes in a separate run. The context rule looks for uncertainty, filters out contacts and rejected charts, and prefers an explicit instruction. It abstains if the choice is still unclear. The model makes no conformance decisions.</p>
+      </details>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap">I built this from the <a href="https://devstaff.ca/job-openings/">job posting</a> with AI agents as my dev team. Venuiti and DevStaff weren't involved. <a href="https://github.com/PohTeyToe/fhir-proof">Source code ↗</a></footer>
+</body>
+</html>

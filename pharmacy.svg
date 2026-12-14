@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 402">
+<defs>
+ <linearGradient id="window" x2="0" y2="1"><stop stop-color="#ed8350"/><stop offset=".6" stop-color="#ffde8b"/><stop offset="1" stop-color="#ffb85c"/></linearGradient>
+ <pattern id="siding" patternUnits="userSpaceOnUse" width="20" height="12"><path d="M0 0h20" stroke="#ac6338" stroke-width="1.7"/></pattern>
+ <pattern id="shingles" patternUnits="userSpaceOnUse" width="16" height="10"><path d="M0 0h16M9 0 4 10" stroke="#151f34" stroke-width="1.5"/></pattern>
+ <pattern id="awning" patternUnits="userSpaceOnUse" x="108" width="38" height="54"><path d="M0 0h19v54H0Z" fill="#fff3cd"/><path d="M19 0h19v54H19Z" fill="#ee533b"/></pattern>
+ <g id="bottle"><path d="M-7 0v-19h14V0Z" fill="#4a6370"/><path d="M-5-9H5v5H-5Z" fill="#fff3cd"/><path d="M-5-19h10v-4H-5Z" fill="#1a3347"/></g>
+ <g id="display">
+ <path d="M0 0h82v111H0Z" fill="#fff0c9"/>
+ <path d="M5 5h72v101H5Z" fill="url(#window)"/>
+ <path d="M5 5h72v21H5Z" fill="#dc7a48"/>
+ <path d="M15 40q17-3 17-17-15 2-17 17m-1 7Q4 22 7 14q14 9 7 33" fill="#43694e"/>
+ <path d="M7 42h20l-4 16H10Z" fill="#df6040"/>
+ <use href="#bottle" x="46" y="60"/><use href="#bottle" x="66" y="60"/>
+ <path d="M14 76h20v28H14ZM37 86h14v18H37Z" fill="#c66341"/>
+ <use href="#bottle" x="64" y="104"/>
+ <path d="M14 60 52 9m-9 45 25-31" stroke="#fff4cf" stroke-width="6" opacity=".45"/>
+ <path d="M4 61h74M4 25h74M39 5v101" stroke="#234056" stroke-width="4"/>
+ </g>
+</defs>
+<ellipse cx="201" cy="380" rx="194" ry="19" fill="#142338" opacity=".38"/>
+<g stroke="#102d40" stroke-width="4" stroke-linejoin="round">
+ <path fill="#a9553e" d="M287 56V9h27v51Z"/>
+ <path fill="#fff0c4" d="M282 7h37v10h-37Z"/>
+ <path fill="#a6583d" d="M22 125h360v238H22Z"/>
+ <path fill="#273d56" d="M22 129 92 41h241l53 96Z"/>
+ <path fill="url(#shingles)" d="M22 129 92 41h241l53 96Z"/>
+ <path fill="#f3af69" d="M10 146 67 41l57 105v216H10Z"/>
+ <path fill="url(#siding)" d="M10 146 67 41l57 105v216H10Z"/>
+ <path fill="#fce1a6" d="M100 140h276v222H100Z"/>
+ <path fill="url(#siding)" d="M100 140h276v222H100Z"/>
+ <path fill="#355270" d="M1 142 58 27h280l55 126H108L64 54l-49 92Z"/>
+ <path fill="url(#shingles)" stroke="none" d="M65 37h268l49 105H114Z"/>
+ <path fill="#183449" d="M5 346h372v24H5Z"/>
+ <path fill="#2b5b60" d="M110 202h256v154H110Z"/>
+ <path fill="#0f3644" d="M112 200h254v45H112Z"/>
+ <path d="M27 199h50v118H27Z" fill="#442d36"/>
+ <path d="M34 207h36v100H34Z" fill="url(#window)"/>
+ <path d="M34 237h36m-36 34h36M52 204v105"/>
+ <path fill="#fcf3d8" d="M87 89h299v70H87Z"/>
+ <path fill="none" stroke-width="2" d="M94 96h285v56H94Z"/>
+ <path fill="#f4d894" d="M12 118h76v70H12Z"/>
+ <path fill="#177969" stroke="none" d="M41 127h18v17h17v18H59v17H41v-17H24v-18h17Z"/>
+ <path d="M107 163h264l18 47H84Z" fill="url(#awning)"/>
+ <path fill="#de513b" d="M84 210h305v11q-13 16-25 0-13 16-25 0-13 16-25 0-13 16-25 0-13 16-25 0-13 16-25 0-13 16-25 0-13 16-25 0-13 16-25 0-13 16-25 0-13 16-25 0-13 16-30 0Z"/>
+ <path fill="#efc57c" d="M204 237h68v121h-68Z"/>
+ <path fill="#274b52" d="M209 242h58v113h-58Z"/>
+ <path fill="url(#window)" d="M215 248h46v70h-46Z"/>
+ <path fill="#215552" d="M216 330h44v20h-44Z"/>
+ <path fill="#ffd28e" d="M200 353h76v14h-76Zm-7 15h91v13h-91Zm-8 14h107v12H185Z"/>
+</g>
+<use href="#display" x="115" y="236"/><use href="#display" x="279" y="236"/>
+<text x="236" y="139" text-anchor="middle" font-family="Georgia,serif" font-size="42" font-weight="bold" fill="#163c43">PHARMACY</text>
+<path d="M239 247v70m-23-39h45" stroke="#263e41" stroke-width="4"/>
+<circle cx="258" cy="325" r="4" fill="#ffdb71"/>
+<path d="M95 346q-9-24 9-24-2-22 17-11 6-16 20 3 10-3 20 17 23-10 29 14Z" fill="#408061"/>
+<path d="M6 349q-18-51 25-37 0-32 27-21 7-29 36-15 18 11 14 35 22 1 35 27 38-15 53 14v18H7Z" fill="#154649"/>
+<path d="M3 310q13-20 36-6 4-24 25-15 21-38 39 8-20-18-28 9-32-10-35 11Z" fill="#71984f"/>
+<path d="M314 363q-2-22 22-21-2-33 21-22-1-31 30-23l23 60v15Z" fill="#154649"/>
+</svg>
