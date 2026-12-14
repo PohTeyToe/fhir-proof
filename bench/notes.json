@@ -1,0 +1,14 @@
+[
+  {"note":"Route this example to Patient/maple. The group code was an import error.","expected":"Patient/maple"},
+  {"note":"Patient/pine is the parent. The order belongs to Patient/birch.","expected":"Patient/birch"},
+  {"note":"Keep Patient/ash on the order. Patient/elm is the pickup contact.","expected":"Patient/ash"},
+  {"note":"Wrong chart: Patient/willow. Waiting for the correct identifier.","expected":null},
+  {"note":"Two matches left after the merge, Patient/peach and Patient/plum. Neither has been confirmed.","expected":null},
+  {"note":"Remove Patient/cedar from consideration. We verified the chart for Patient/oak.","expected":"Patient/oak"},
+  {"note":"The earlier message naming Patient/iris was withdrawn. Leave this unassigned.","expected":null},
+  {"note":"Patient/fern, confirmed twice as Patient/fern.","expected":"Patient/fern"},
+  {"note":"Patient/sage will collect it for Patient/mint, the intended recipient.","expected":"Patient/mint"},
+  {"note":"Both charts share a last name. It is for Patient/lily, despite what the slip for Patient/rose says.","expected":"Patient/lily"},
+  {"note":"The chart could be Patient/fig. Please wait for confirmation before assigning.","expected":null},
+  {"note":"The practice only sent a family identifier. Ask for an individual chart.","expected":null}
+]
