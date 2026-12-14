@@ -38,7 +38,7 @@ const inputs = [
   [ref('Patient/'), 'unknown','unknown'],
   [ref(false), 'fail','fail'],
   [{subject:{reference:'Patient/x',type:'Group'}}, 'fail','fail'],
-  [{subject:{reference:'Patient/x',type:'http://hl7.org/fhir/StructureDefinition/Patient'}},'pass','pass'],
+  [{subject:{reference:'Patient/x',type:'http://hl7.org/fhir/StructureDefinition/Patient'}},'fail','fail'],
   [{subject:{identifier:{value:'unknown'}}}, 'unknown','unknown'],
   [{subject:null}, 'fail','fail'],
   [{subject:[]}, 'fail','fail'],

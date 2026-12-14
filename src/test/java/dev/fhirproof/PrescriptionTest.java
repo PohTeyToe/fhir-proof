@@ -32,6 +32,15 @@ class PrescriptionTest {
         assertThrows(IllegalArgumentException.class, () -> checker.check(JSON.readTree("{}")));
     }
 
+    @Test void aResourceTypeIsACodeEvenWhenTheReferenceIsAbsolute() {
+        var bad = check("""
+            {"reference":"Patient/demo","type":"http://hl7.org/fhir/StructureDefinition/Patient"}""");
+        assertEquals(new Prescription.Result("fail", "fail",
+            List.of(new Prescription.Issue("subject","type"))), bad);
+        assertEquals("pass", check("""
+            {"reference":"https://example.org/fhir/Patient/demo","type":"Patient"}""").ca());
+    }
+
     @Test void rejectsAnInventedChoiceAndDoesNotSendTheKey() {
         var cases = new Corrections.Example[] {new Corrections.Example("Patient/p is the contact.", "secret")};
         String prompt = Corrections.prompt(cases);
