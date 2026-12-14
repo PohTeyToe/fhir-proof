@@ -4,83 +4,71 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const labels = {review:'Check chart', blocked:'Stopped', hold:'On hold', delivered:'Delivered'}
 let paused = false
 
-function move(selector, frames, duration, options = {}) {
+export function animate(element, frames, duration, options = {}) {
+  if (reduced.matches || paused) return
   const keyframes = frames.map(frame => typeof frame === 'string' ? {transform:frame} : frame)
-  return scene.querySelector(selector).animate(keyframes, {
-    duration, fill:'both', easing:'ease-in-out', ...options
-  })
+  return element.animate(keyframes, {duration, easing:'ease-in-out', fill:'backwards', ...options})
 }
 
-function loop(selector, frames, duration, delay = 0) {
-  move(selector, frames, duration, {iterations:Infinity, direction:'alternate', delay})
+function controls(label) {
+  motion.dataset.action = label
+  document.getElementById('playLabel').textContent = label
 }
 
-function background() {
-  loop('#clouds', ['translateX(-7%)','translateX(9%)'], 13400)
-  loop('#flock', ['translate(-80%,40%) rotate(9deg)','translate(115%,-28%) rotate(-7deg)'], 8900)
-  for (let i = 1; i <= 3; i++) {
-    move('#smoke i:nth-child(' + i + ')', [
-      {opacity:0, transform:'translate(0,0) scale(.4)'},
-      {opacity:.9, transform:'translate(-42%,-95%) scale(.85)', offset:.28},
-      {opacity:0, transform:'translate(-245%,-390%) scale(2.2)'}
-    ], 3600, {iterations:Infinity, delay:-1200*i, easing:'linear'})
-  }
-}
-
-function fly(stop, first) {
-  const delivered = stop === 'delivered'
-  const end = {review:6, blocked:0, hold:12, delivered:32}[stop]
-  const rest = 'translateX(' + end + '%)'
-  const start = first ? 'translate(-58%,126%) rotate(-28deg) scale(.46)' :
-    getComputedStyle(document.getElementById('flight')).transform
+function fly(stop, replay = false) {
+  const flight = document.getElementById('flight')
+  const previous = scene.dataset.stop
+  const arrival = !previous || replay
+  const start = arrival ? 'translate(-58%,126%) rotate(-28deg) scale(.46)' :
+    getComputedStyle(flight).transform
+  const gate = arrival ? 'rotate(66deg)' : getComputedStyle(document.getElementById('barrier')).transform
   for (const a of scene.getAnimations({subtree:true})) a.cancel()
   scene.dataset.stop = stop
   document.getElementById('shopState').textContent = labels[stop]
-  document.getElementById('flight').style.transform = rest
+  const end = {review:6, blocked:-1, hold:12, delivered:32}[stop]
+  const rest = 'translateX(' + end + '%)'
+  flight.style.transform = rest
   if (reduced.matches || paused) return
 
-  background()
-  loop('#wing', ['rotate(8deg)','rotate(-58deg) scaleY(.54)'], 365)
-  loop('#farWing', ['rotate(5deg)','rotate(-50deg) scaleY(.46)'], 365, -48)
-  loop('#parcel', ['translate(-7%,6%) rotate(-5deg)','translate(9%,-8%) rotate(5deg)'], 1880, -930)
-  const rise = first ? 'translate(0,-11%) rotate(-11deg)' : 'translate(20%,-10%) rotate(-7deg)'
-  if (delivered) {
-    // Dive to the door, let go of the slip, then pull up.
-    move('#flight', [start, rise, 'translate(52%,15%) scale(.8) rotate(9deg)', rest], 2000)
-    move('#letter', ['rotate(30deg)','rotate(-6deg)','translate(96%,102%) rotate(6deg) scale(.55)',
-      'translate(99%,110%) scale(0)'], 940, {delay:530})
-    move('#barrier', ['rotate(0deg)','rotate(80deg)','rotate(69deg)'], 760)
-    move('#rays', [{opacity:0,transform:'scale(.35)'},{opacity:1,transform:'scale(1)'},
-      {opacity:0,transform:'scale(1.35)'}], 650, {delay:1230})
-  } else {
-    // Brake before the crossing. A base failure turns back earlier.
-    const brake = stop === 'blocked' ? 'translate(12%,7%)' : 'translate(32%,7%)'
-    move('#flight', [start, rise, brake + ' rotate(7deg)', 'translate(-2%,0) rotate(-12deg)', rest],
-      first ? 2450 : 1650)
-    loop('#letter', ['rotate(-5deg)','rotate(41deg)'], 735)
-    move('#barrier', ['rotate(68deg)','rotate(0deg)','rotate(11deg)','rotate(0deg)'], 730,
-      {delay:first ? 670 : 200})
+  controls('Pause')
+  const move = (selector, ...args) => animate(scene.querySelector(selector), ...args)
+  const delivered = stop === 'delivered'
+  const duration = arrival ? 2320 : delivered ? 1550 : 1140
+  const path = delivered
+    ? [start, 'translate(18%,-9%) rotate(-7deg)', 'translate(52%,15%) scale(.8) rotate(9deg)', rest]
+    : [start, arrival ? 'translate(1%,-11%) rotate(-11deg)' : 'translate(13%,-6%) rotate(-6deg)',
+       'translate(' + (end + 10) + '%,5%) rotate(6deg)', rest]
+  const trip = animate(flight, path, duration)
+  trip.onfinish = () => { if (!paused) controls('Replay') }
+  for (const wing of ['#wing', '#farWing']) {
+    move(wing, ['rotate(0)', 'rotate(-54deg) scaleY(.5)', 'rotate(0)'],
+      duration / (arrival ? 4 : 2), {iterations:arrival ? 4 : 2})
   }
-  move('#shopState', ['scale(0) rotate(-22deg)','scale(1.14) rotate(6deg)','scale(1)'], 510,
-    {delay:delivered ? 1210 : first ? 1110 : 560})
+  if (delivered) {
+    move('#barrier', [replay ? 'rotate(0deg)' : gate, 'rotate(69deg)'], 610)
+    move('#letter', ['rotate(20deg)', 'rotate(-6deg)', 'translate(96%,102%) scale(.55)',
+      'translate(99%,110%) scale(0)'], duration * .44, {delay:duration * .33})
+  } else if (arrival || previous === 'delivered') {
+    move('#barrier', [gate, 'rotate(0deg)'], 620, {delay:arrival ? 460 : 0})
+  }
 }
 
 export function route(stop) {
-  if (scene.dataset.stop !== stop) fly(stop, !scene.dataset.stop)
+  if (scene.dataset.stop !== stop) fly(stop)
 }
 
 motion.onclick = () => {
+  if (motion.dataset.action === 'Replay') return fly(scene.dataset.stop, true)
   paused = !paused
   const running = scene.getAnimations({subtree:true})
-  for (const a of running) {
-    if (a.playState !== 'finished') paused ? a.pause() : a.play()
-  }
-  if (!paused && !running.length) fly(scene.dataset.stop, false)
-  motion.classList.toggle('paused', paused)
-  document.getElementById('playLabel').textContent = paused ? 'Play' : 'Pause'
+  for (const a of running) paused ? a.pause() : a.play()
+  if (!paused && !running.length) fly(scene.dataset.stop, true)
+  controls(paused ? 'Play' : 'Pause')
 }
 motion.hidden = reduced.matches
 reduced.onchange = () => {
+  paused = false
   motion.hidden = reduced.matches
-  if (scene.dataset.stop) fly(scene.dataset.stop, false)
+  if (reduced.matches) document.getAnimations().forEach(a => a.cancel())
+  controls('Replay')
 }
