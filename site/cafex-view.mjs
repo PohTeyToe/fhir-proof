@@ -41,7 +41,7 @@ function render(data, version) {
   const {required,matches,typo,missing,paths,mismatches} = result
   for (const button of el('versions').children)
     button.setAttribute('aria-pressed', String(button.value === version))
-  el('lookup').textContent = version + ' · ' + matches + ' matches in ' + pkg.paths.length + ' saved URLs'
+  el('lookup').textContent = version + ' · ' + matches + ' of ' + pkg.paths.length + ' resource URLs in this package match'
 
   const identifier = el('identifierCheck')
   identifier.querySelector('summary').textContent = 'Patient?identifier' + (required ? ' is required' : ' is optional')

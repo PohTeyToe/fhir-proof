@@ -45,7 +45,7 @@ async function checkPackages(page) {
   for (const [version,count] of [['2.1.0-DFT-Ballot',13],['2.2.0-DFT',27],['2.2.0-DFT-Ballot',27],['2.0.0',13]]) {
     await section.getByRole('button',{name:version,exact:true}).click()
     assert.equal(await text('#versions [aria-pressed=true]'),version)
-    assert.equal(await text('#lookup'),version + ' · 0 matches in ' + count + ' saved URLs')
+    assert.equal(await text('#lookup'),version + ' · 0 of ' + count + ' resource URLs in this package match')
     const ballot = version.endsWith('Ballot')
     assert.equal(await text('#identifierCheck code span:nth-child(5)'),ballot ? '1:49465' : '2500')
     assert.match(await text('#identifierCheck code'),/SHALL[\s\S]*identifier[\s\S]*cafex-patient-identifier/)
