@@ -1,50 +1,18 @@
+import {route} from './scene.mjs'
 import {check, target} from './prescription.mjs'
 
 const el = id => document.getElementById(id)
 const editor = el('json')
 const choices = [...document.querySelectorAll('.choices button')]
-const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const status = {pass:'Pass', fail:'Fail', unknown:'Unverified'}
 const render = value => JSON.stringify(value, null, 2)
 let data, lab, record, sample, before, noteIndex = 1
-let paused = reduced.matches
-let animations = []
+let set
 
 function node(tag, text) {
   const n = document.createElement(tag)
   n.textContent = text
   return n
-}
-
-function playback() {
-  el('motion').hidden = reduced.matches || !animations.length
-  el('motion').classList.toggle('paused', paused)
-  el('playLabel').textContent = paused ? 'Play' : 'Pause'
-  for (const a of animations) paused ? a.pause() : a.play()
-}
-
-// Stop short of the shop for an incomplete or failed check.
-function route() {
-  const stop = el('scene').dataset.stop
-  const end = {base:6, ca:17, pharmacy:43, none:6}[stop]
-  const bird = el('parcel')
-  bird.style.transform = 'translateX(' + end + '%)'
-  el('shopState').textContent = stop === 'pharmacy' ? 'Accepted' :
-    stop === 'none' || el('ca').dataset.state === 'unknown' ? 'Review' : 'On hold'
-  for (const a of animations) a.cancel()
-  animations = []
-  if (!reduced.matches && stop !== 'none') {
-    const fly = (id,frames,duration) => el(id).animate(
-      frames.map(transform => ({transform})),
-      {duration,iterations:Infinity,easing:'ease-in-out',direction:'alternate'})
-    animations = [
-      fly('parcel', ['translate(' + Math.max(-4,end-18) + '%, 4%) rotate(-4deg)',
-        'translate(' + end + '%, -4%) rotate(2deg)'], 2450),
-      fly('wing', ['rotate(-39deg) scaleY(.68)', 'rotate(6deg)'], 580),
-      fly('letter', ['rotate(12deg)','rotate(31deg)'], 840)
-    ]
-  }
-  playback()
 }
 
 function gate(id, result) {
@@ -62,7 +30,7 @@ function issueText({field,rule}) {
     case 'binding': return 'Choose a listed ' + field + ' code.'
     case 'shape': return 'Expected ' + (spec.max === '*' ? 'an array of ' : 'one ') + spec.types.join(' or ') + '.'
     case 'reference': return 'Use a nonempty string for subject.reference.'
-    case 'type': return 'The subject type and reference disagree.'
+    case 'type': return field === 'subject' ? 'Use the matching resource code in subject.type.' : 'Use Medication in medicationReference.type.'
     case 'target': return 'The subject must reference a Patient or Group.'
     case 'canada': return 'Use a Patient reference.'
   }
@@ -86,12 +54,19 @@ function evidence({field, rule}, first) {
   }
   if (rule === 'type' || rule === 'reference') {
     link = 'https://hl7.org/fhir/R4/references-definitions.html#Reference.' + rule
-    passage = rule === 'type' ? 'If both Reference.type and Reference.reference are populated and Reference.reference is a FHIR URL, both SHALL be consistent.' : 'Reference.reference · string'
+    passage = 'Reference.reference · string'
+    if (rule === 'type') {
+      link = 'https://hl7.org/fhir/R4/references.html#type'
+      explanation = 'R4 uses a resource code here. The reference itself can be an absolute URL.'
+      const code = field === 'subject' ? target(record.subject.reference) ?? 'Patient' : 'Medication'
+      passage = '"type": "' + code + '"'
+    }
   }
   const item = node('details', '')
   item.open = first
   const title = node('summary', rule === 'info' ? 'Allowed subject types' : issueText({field,rule}))
-  const path = node('code', 'MedicationRequest.' + field)
+  const fieldPath = rule === 'type' ? (field === 'subject' ? 'subject.type' : 'medicationReference.type') : field
+  const path = node('code', 'MedicationRequest.' + fieldPath)
   const a = node('a', name)
   a.href = link
   a.rel = 'noreferrer'
@@ -121,7 +96,6 @@ function draw(result, error = '') {
   const {r4,ca,issues} = result
   gate('base', r4)
   gate('ca', ca)
-  el('scene').dataset.stop = error ? 'none' : r4 !== 'pass' ? 'base' : ca !== 'pass' ? 'ca' : 'pharmacy'
   el('summary').textContent = data.profile.release + ' ' + status[r4] + ' · CA ' + status[ca]
   let message = ca === 'pass' ? 'Patient passes both checks.' : 'This record goes beyond the checks shown here.'
   if (issues.length) message = issues[0].rule === 'canada' ? 'Group rejected.' : issueText(issues[0])
@@ -131,9 +105,12 @@ function draw(result, error = '') {
   editor.setAttribute('aria-invalid', String(!!error))
   const ref = record?.subject?.reference
   const type = target(ref)
-  const current = record && !('subject' in record) ? 'Missing' : type
+  const nameOnly = !ref && typeof record?.subject?.display === 'string'
+  const current = nameOnly ? 'Name' : record && !('subject' in record) ? 'Missing' : type
+  el('subjectField').textContent = nameOnly ? 'subject.display' : 'subject.reference'
+  if (nameOnly && !issues.length) el('why').textContent = 'A display name does not tell us the reference type.'
   el('reference').textContent = error ? 'Unverified' : current === 'Missing' ? 'Missing' :
-    (typeof ref === 'string' && ref ? ref : 'Unverified')
+    nameOnly ? record.subject.display : (typeof ref === 'string' && ref ? ref : 'Unverified')
   el('reference').title = el('reference').textContent
   for (const b of choices) {
     b.disabled = !!error
@@ -144,12 +121,14 @@ function draw(result, error = '') {
   el('details').replaceChildren()
   if (error) el('details').append(node('p',error))
   else {
-    if (r4 === 'unknown') el('details').append(node('p',
+    if (r4 === 'unknown' && nameOnly) el('details').append(node('p',
+      'The display name tells a reader who the order is for. These checks need a literal link such as Patient/demo to identify the resource type. A name alone stays unverified.'))
+    else if (r4 === 'unknown') el('details').append(node('p',
       'Unverified. Use a literal subject such as Patient/demo and a text-only medicine or Medication reference. Extra fields and unresolved references can’t receive a pass.'))
     issues.forEach((issue,i) => evidence(issue, i === 0))
     if (!issues.some(i => i.field === 'subject' && i.rule !== 'canada')) evidence({field:'subject',rule:'info'},!issues.length)
   }
-  route()
+  route(ca === 'pass' ? 'delivered' : ca === 'unknown' ? 'review' : r4 === 'fail' ? 'blocked' : 'hold')
   correction()
 }
 
@@ -192,25 +171,28 @@ function quiz({note,expected,suggestion}) {
 }
 
 function applySuggestion() {
-  const {expected, suggestion} = lab.notes[noteIndex]
+  const {expected, suggestion} = set.notes[noteIndex]
   if (!sample || !expected || suggestion.reference !== expected) return
   before = sample
   setRecord({...record, subject:{reference:expected}})
 }
 
 function correction() {
-  quiz(lab.notes[noteIndex])
-  const {note, literal, suggestion} = lab.notes[noteIndex]
-  el('noteIndex').textContent = 'Note ' + (noteIndex + 1) + ' of ' + lab.notes.length
+  quiz(set.notes[noteIndex])
+  const {note, rule, expected, suggestion} = set.notes[noteIndex]
+  el('transcript').href = 'https://github.com/PohTeyToe/fhir-proof/blob/main/bench/' + set.transcript
+  el('noteIndex').textContent = 'Note ' + (noteIndex + 1) + ' of ' + set.notes.length
   el('note').textContent = note
-  el('literal').textContent = literal ?? 'No change'
+  el('rule').textContent = rule ?? 'No change'
+  el('expected').textContent = expected ?? 'No change'
   el('suggest').textContent = suggestion.reference ?? 'No change'
   el('reason').textContent = suggestion.reason.replace(/; (.)/g, (_, c) => '. ' + c.toUpperCase())
-  const old = lab.samples[before || sample]?.record.subject?.reference ?? 'Missing'
+  const subject = lab.samples[before || sample]?.record.subject
+  const old = subject?.reference ?? subject?.display ?? 'Missing'
   el('diff').textContent = old + ' → ' + (suggestion.reference || old)
   el('diff').hidden = !suggestion.reference || !(sample || before)
   el('apply').hidden = !suggestion.reference || !!before
-  el('apply').disabled = !sample || suggestion.reference !== lab.notes[noteIndex].expected
+  el('apply').disabled = !sample || suggestion.reference !== set.notes[noteIndex].expected
   el('undo').hidden = !before
   el('applied').textContent = before ? 'Applied to the sample.' : !suggestion.reference ?
     'No confirmed chart. Keep the original subject.' : !sample ? 'Reset to a sample to try the change.' : ''
@@ -231,19 +213,30 @@ async function start() {
   el('baseSource').href = profile.fields.subject.url
   el('caSource').href = profile.canada.url
   el('draft').textContent = profile.canada.status
-  el('transcript').href = 'https://github.com/PohTeyToe/fhir-proof/blob/main/bench/' + lab.transcript
-  const {model,literal} = lab.matched
-  el('score').textContent = 'Exact matches with the answer key: Claude ' + model + '/' + lab.notes.length +
-    ', unique-reference rule ' + literal + '/' + lab.notes.length + '.'
-  const reset = (key = 'Group') => {
+  const reset = (key = 'Name') => {
     before = null
     setRecord(structuredClone(lab.samples[key].record),key)
   }
+  const selectSet = key => {
+    if (before) reset(before)
+    set = lab[key]
+    noteIndex = key === 'original' ? 1 : set.notes.findIndex(n => n.rule !== n.expected)
+    if (noteIndex < 0) noteIndex = 0
+    for (const id of ['original','heldout']) el(id).setAttribute('aria-pressed', String(id === key))
+    correction()
+  }
+  for (const id of ['original','heldout']) {
+    const {matched, notes} = lab[id]
+    el(id).querySelector('span').textContent =
+      'Claude ' + matched.model + '/' + notes.length + ' · Rule ' + matched.rule + '/' + notes.length
+    el(id).onclick = () => selectSet(id)
+  }
+  selectSet('original')
   for (const b of choices) b.onclick = () => {
     if (sample) return reset(b.value)
     before = null
     if (b.value === 'Missing') delete record.subject
-    else record.subject = {reference:b.value + '/demo'}
+    else record.subject = structuredClone(lab.samples[b.value].record.subject)
     setRecord(record)
   }
   el('paste').onclick = event => {
@@ -263,12 +256,10 @@ async function start() {
     }
   }
   editor.oninput = readEditor
-  el('motion').onclick = () => { paused = !paused; playback() }
-  reduced.onchange = () => { paused = reduced.matches; playback(); route() }
   el('explain').onclick = () => { el('method').open = true }
   for (const id of ['prev','next','backNote','moreNote']) el(id).onclick = () => {
     if (before) reset(before)
-    noteIndex = (noteIndex + (['next','moreNote'].includes(id) ? 1 : -1) + lab.notes.length) % lab.notes.length
+    noteIndex = (noteIndex + (['next','moreNote'].includes(id) ? 1 : -1) + set.notes.length) % set.notes.length
     correction()
   }
   el('apply').onclick = () => {
