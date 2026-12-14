@@ -13,7 +13,7 @@
 <body>
   <header class="wrap">
     <a class="brand" href="#"><img src="rx.svg" alt="">Rx Relay</a>
-    <nav><a href="#record">Prescription</a><a href="#notes">Corrections</a><a href="#method" id="explain">Method</a>
+    <nav><a href="#notes">Corrections</a><a href="#record">Prescription</a><a href="#method" id="explain">How it works</a>
       <a class="primary" href="#record" id="paste"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"/></svg>Paste JSON</a></nav>
   </header>
   <main>
@@ -47,7 +47,6 @@
         <div class="scene" id="scene" aria-label="Illustrated prescription delivery">
           <img id="clouds" src="clouds.svg" alt="">
           <svg id="flock" viewBox="0 0 160 92" aria-hidden="true"><path d="M62 36q18 0 24 14 8-16 24-16M6 79q13-3 22 8 3-12 16-16M123 9q11 0 17 8 3-10 15-12"/></svg>
-          <div id="smoke" aria-hidden="true"><i></i><i></i><i></i></div>
           <img class="store" src="pharmacy.svg" alt="">
           <div class="crossing" aria-hidden="true"><div id="barrier"></div></div>
           <div id="sign"><span id="shopState"></span></div>
@@ -59,7 +58,6 @@
               <img id="letter" src="rx.svg" alt="">
             </div>
           </div>
-          <svg id="rays" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4v16M18 18l11 11M4 50h16M18 82l11-11m42 0 11 11m-2-32h16M71 29l11-11"/></svg>
           <button id="motion"><span aria-hidden="true"></span><span id="playLabel">Pause</span></button>
         </div>
       </section>
@@ -68,62 +66,145 @@
         <p><a href="https://venuitihealth.com/eprescribing/#patient-safety" target="_blank" rel="noreferrer">“Structured prescriptions travel from EMR to pharmacy&nbsp;system”&nbsp;↗</a></p>
         <p>Venuiti says ePrescription is <a href="https://venuitihealth.com/eprescribing/#canadian-health-standards" target="_blank" rel="noreferrer">built on Canada Health Infoway national standards&nbsp;↗</a>. Its testing tools offer <a href="https://venuitihealth.com/conformance-tooling/" target="_blank" rel="noreferrer">side-by-side spec comparisons&nbsp;↗</a>.</p>
       </aside>
-      <section id="clerk">
-        <div class="slip">
-          <div class="noteHead"><span>Clerk’s note</span><div><button id="backNote" aria-label="Previous clerk note">←</button><button id="moreNote" aria-label="Next clerk note">→</button></div></div>
-          <p id="clue"></p>
-        </div>
-        <div class="quiz">
-          <h2>Whose prescription is it?</h2>
-          <div id="answers"></div>
-          <div class="feedback"><span id="feedback" role="status"></span><a href="#notes" id="try">Compare with AI ↓</a></div>
-        </div>
-      </section>
-      <div class="field"><span id="subjectField"></span><code id="reference"></code><span id="why" role="status"></span></div>
-      <section class="work" id="record" aria-label="Record and findings">
-        <div class="editor">
-          <div class="bar"><h2>MedicationRequest</h2><button id="reset">Reset</button><button id="copy">Copy JSON</button></div>
-          <label for="json">Synthetic records only. Edits stay on this device.</label>
-          <textarea id="json" rows="12" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="error"></textarea>
-          <p role="alert" id="error"></p>
-        </div>
-        <div class="rules">
-          <div class="bar"><h2>Rules</h2><output id="summary"></output></div>
-          <div id="details"></div>
-        </div>
-      </section>
-      <section id="notes">
-        <div class="bar"><h2>Which chart did the clerk mean?</h2><a id="transcript" target="_blank" rel="noreferrer">Transcript ↗</a></div>
-        <p class="method">Exact matches with the answer key, including decisions to leave a chart alone. Pick a set to read the notes.</p>
-        <div class="sets" role="group" aria-label="Recorded corrections">
-          <button id="original">Original <span></span></button>
-          <button id="heldout">Held out <span></span></button>
-        </div>
-        <p class="method">I wrote the rule after seeing the original notes. Then I froze the rule, wrote and <a href="https://github.com/PohTeyToe/fhir-proof/commit/0da30ee">committed the new key</a>, and ran Claude once on the held-out set. Both sets are fictional.</p>
-        <div class="notesBody">
-          <div><div class="bar"><h3 id="noteIndex"></h3><button id="prev">← Previous</button><button id="next">Next →</button></div>
-            <blockquote id="note"></blockquote></div>
-          <div><dl>
-            <div><dt>Context rule</dt><dd id="rule"></dd></div>
-            <div><dt>Claude</dt><dd id="suggest"></dd></div>
-            <div><dt>Answer key</dt><dd id="expected"></dd></div>
-          </dl><p id="reason"></p><samp id="diff"></samp>
-          <button class="primary" id="apply">Apply to sample ↑</button>
-          <button id="undo" hidden>Undo</button>
-          <p id="applied" role="status"></p>
-          </div>
-        </div>
-      </section>
-      <details id="method"><summary>How Java and Spring AI fit in</summary>
-        <p>I used the number and the visible Patient line on <a href="https://venuitihealth.com/eprescribing/#e-prescribing-canada">Venuiti’s example slip</a>. I replaced the name and medication with fictional values and put the name in subject.display. The site shows the slip. This independent demo checks my example JSON. I haven’t tested Venuiti’s software or seen its messages.</p>
-        <p>The illustrated pharmacy and its delivery rules are fictional. I chose the Canadian Baseline draft to demonstrate a stricter subject check. I have no evidence that Venuiti uses that draft.</p>
-        <p><a href="https://github.com/PohTeyToe/fhir-proof/blob/main/src/main/java/dev/fhirproof/Prescription.java">Spring Boot</a> checks the samples and saves the results. The browser checks edits locally. Both check required fields, choices, top-level shapes, selected codes and the literal subject type. The Canadian check only adds the draft's subject restriction.</p>
-        <p>A pass covers this subset only. No server receives the order. This page never resolves references, checks clinical decisions or certifies a profile.</p>
-        <p><a href="https://github.com/PohTeyToe/fhir-proof/blob/main/src/main/java/dev/fhirproof/Corrections.java">Spring AI</a> reads the sample notes in a separate run. The context rule looks for uncertainty, filters out contacts and rejected charts, and prefers an explicit instruction. It abstains if the choice is still unclear. The model makes no conformance decisions.</p>
-      </details>
       </div>
+      <section id="notes" aria-labelledby="noteTitle">
+        <div class="wrap">
+          <div class="chapter">
+            <div>
+              <p class="kicker">At the pharmacy counter</p>
+              <h2 id="noteTitle">Whose prescription is it?</h2>
+            </div>
+            <button id="write" class="outline"><svg viewBox="0 0 24 24"><path d="m4 15 12-12 5 5-12 12-6 1zM14 5l5 5"/></svg><span>Write a note</span></button>
+          </div>
+
+          <div class="counter">
+            <div id="clerk">
+              <div class="pad">
+                <div class="noteHead">
+                  <span>Clerk’s note</span><span id="noteIndex"></span>
+                  <div><button id="prev" aria-label="Previous clerk note">←</button><button id="next" aria-label="Next clerk note">→</button></div>
+                </div>
+                <blockquote id="note"></blockquote>
+                <div id="compose" hidden>
+                  <label for="own">Invent a note with chart IDs like Patient/fern. No real data.</label>
+                  <textarea id="own" rows="3" maxlength="400" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Use Patient/fern. Patient/maple is the parent."></textarea>
+                  <button id="adapt">Start with this clerk’s note</button>
+                </div>
+                <div id="answers" role="group" aria-label="Choose the chart or abstain"></div>
+              </div>
+              <img class="pencil" src="pencil.svg" alt="">
+            </div>
+            <div class="routing">
+              <div id="crossing" aria-hidden="true">
+                <div class="courier"><img src="jay.svg" alt=""><img src="wing.svg" alt=""></div>
+                <div class="progress"></div>
+                <div class="track"><img id="token" src="rx.svg" alt=""></div>
+                <img class="destination" src="pharmacy.svg" alt="">
+              </div>
+              <div class="reading">
+                <div id="invitation">
+                  <h3>Would you send it?</h3>
+                  <p>Pick a chart on the note or leave it alone. Compare your call with Claude’s recording before you change the sample.</p>
+                  <button id="reveal" class="primary">See Claude’s answer <span aria-hidden="true">→</span></button>
+                </div>
+                <div id="result" hidden>
+                  <p id="feedback"></p>
+                  <h3 id="decision"></h3>
+                  <p id="reason"></p>
+                  <div id="compare"><span>Context rule <b id="rule"></b></span><span>Answer key <b id="expected"></b></span></div>
+                  <samp id="diff"></samp>
+                  <div class="actions">
+                    <button class="primary" id="apply">Apply to sample</button>
+                    <button class="outline" id="undo">Undo</button>
+                    <a href="#record" id="inspect">See the JSON ↓</a>
+                    <button id="another">Next note →</button>
+                  </div>
+                  <p id="applied"></p>
+                </div>
+                <div id="local" hidden>
+                  <h3>Try the context rule</h3>
+                  <p>It looks for instructions and rules out contacts. It can pick the wrong person. Your note stays here. No AI call or chart change.</p>
+                  <output id="localResult" for="own"></output>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p id="announcement" role="status" class="sr"></p>
+
+          <div class="files">
+            <div>
+              <h3>Where did the rule miss?</h3>
+              <p id="score"></p>
+              <div class="sets" role="group" aria-label="Recorded corrections">
+                <button id="heldout">Held out</button><button id="original">Original</button>
+              </div>
+            </div>
+            <div class="rack">
+              <div id="tickets" role="group" aria-label="Open a clerk note"></div>
+              <p>Pick a note. <b>×</b> marks a rule miss. <a id="transcript" target="_blank" rel="noreferrer">Claude transcript ↗</a></p>
+            </div>
+          </div>
+          <details class="scoring"><summary>How I scored the notes</summary>
+            <p>One point for the exact chart or a correct decision to leave it alone. I tuned the context rule on the original notes. It checks for uncertainty, filters out contacts and rejected charts, then looks for explicit directions. If there’s no clear choice it abstains.</p>
+            <p>I <a href="https://github.com/PohTeyToe/fhir-proof/commit/ad57c37">froze the rule</a> before writing the second set. I <a href="https://github.com/PohTeyToe/fhir-proof/commit/0da30ee">committed those notes and the key</a>, then ran Claude Sonnet 5.5 once. The underlines are my annotations. Gold marks the chart ID Claude returned. Both sets are small and fictional. They tell us nothing about accuracy on real prescriptions.</p>
+          </details>
+        </div>
+      </section>
+
+      <section id="record" aria-labelledby="recordTitle">
+        <div class="wrap">
+          <div class="chapter">
+            <div><p class="kicker">Inside the prescription</p><h2 id="recordTitle">What would stop this order?</h2></div>
+            <button id="break" class="outline">Try a bad status <span aria-hidden="true">↘</span></button>
+          </div>
+          <div class="work">
+            <div class="editor">
+              <div class="bar"><h3>MedicationRequest</h3><button id="reset">Reset</button><button id="copy">Copy JSON</button></div>
+              <label for="json">Fictional JSON only. Edits stay in this tab.</label>
+              <textarea id="json" rows="13" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="error"></textarea>
+              <p role="alert" id="error"></p>
+            </div>
+            <div class="proof">
+              <div class="receipt">
+                <div class="bar"><h3>Check slip</h3><span>Selected rules only</span></div>
+                <output id="summary" class="sr"></output>
+                <div class="stamps">
+                  <div>FHIR <span data-release></span><strong id="r4Mark"></strong></div>
+                  <div>CA Baseline draft<strong id="caMark"></strong></div>
+                </div>
+                <div class="field"><span id="subjectField"></span><code id="reference"></code></div>
+                <p id="why" role="status"></p>
+                <div id="details"></div>
+              </div>
+            </div>
+          </div>
+          <p class="limits">A pass covers these checks only. The checker never looks up a chart, verifies the full profile or judges clinical safety.</p>
+        </div>
+      </section>
+
+      <section id="method" class="wrap" aria-labelledby="methodTitle">
+        <div class="bench">
+          <div>
+            <p class="kicker">Behind the counter</p>
+            <h2 id="methodTitle">How I built Rx Relay</h2>
+            <p>I built this Java service solo, with AI agents as my dev team. I gave Claude the messy notes and kept the rules in code.</p>
+            <dl>
+              <div><dt><a href="https://github.com/PohTeyToe/fhir-proof/blob/main/src/main/java/dev/fhirproof/Corrections.java">Spring AI ↗</a></dt>
+                <dd>Claude reads the fictional notes in a separate run. Java rejects a proposed chart ID if it’s missing from that note. This page replays the saved answers.</dd></div>
+              <div><dt><a href="https://github.com/PohTeyToe/fhir-proof/blob/main/src/main/java/dev/fhirproof/Prescription.java">Spring Boot ↗</a></dt>
+                <dd>Java checks the order against FHIR rules and the draft’s Patient restriction. The browser checks edits locally. <a href="https://github.com/PohTeyToe/fhir-proof/blob/main/scripts/prescription.mjs">Compare both on 34 cases ↗</a></dd></div>
+            </dl>
+            <a class="primary" href="https://github.com/PohTeyToe/fhir-proof#run-the-lab">Run the service ↗</a>
+          </div>
+          <div class="window" aria-hidden="true"><img src="workbench.svg" alt=""></div>
+        </div>
+        <details><summary>What came from Venuiti’s example?</summary>
+          <p>I borrowed the number and the visible Patient line from <a href="https://venuitihealth.com/eprescribing/#e-prescribing-canada">Venuiti’s public slip</a>. I put a fictional name in subject.display and made up the rest of the order. I haven’t tested Venuiti’s software or seen its underlying messages.</p>
+          <p>The pharmacy and its delivery rules are fictional. I chose the Canadian Baseline draft to show what a tighter subject rule does. I have no evidence that Venuiti uses that draft.</p>
+        </details>
+      </section>
     </div>
   </main>
-  <footer class="wrap">I built this from the <a href="https://devstaff.ca/job-openings/">job posting</a> with AI agents as my dev team. Venuiti and DevStaff weren't involved. <a href="https://github.com/PohTeyToe/fhir-proof">Source code ↗</a></footer>
+  <footer><div class="wrap">Inspired by the <a href="https://devstaff.ca/job-openings/">AI + Java Developer posting</a>. Venuiti and DevStaff weren’t involved. <a href="https://github.com/PohTeyToe/fhir-proof">Source code ↗</a></div></footer>
 </body>
 </html>

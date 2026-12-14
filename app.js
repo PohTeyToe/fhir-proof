@@ -1,4 +1,5 @@
-import {route} from './scene.mjs'
+import {counter} from './counter.mjs'
+import {route, animate} from './scene.mjs'
 import {check, target} from './prescription.mjs'
 
 const el = id => document.getElementById(id)
@@ -6,7 +7,7 @@ const editor = el('json')
 const choices = [...document.querySelectorAll('.choices button')]
 const status = {pass:'Pass', fail:'Fail', unknown:'Unverified'}
 const render = value => JSON.stringify(value, null, 2)
-let data, lab, record, sample, before, noteSet, noteIndex
+let data, lab, record, sample, before, syncCounter
 
 const stories = {
   Name: ['A name alone leaves', 'the chart ', 'unverified.',
@@ -48,6 +49,17 @@ function issueText({field,rule}) {
   }
 }
 
+function highlight(field) {
+  const prefix = '\n  ' + JSON.stringify(field) + ': '
+  const at = editor.value.indexOf(prefix)
+  if (at < 0) return
+  const start = at + prefix.length
+  const length = JSON.stringify(record[field]).length
+  editor.focus({preventScroll:true})
+  editor.setSelectionRange(start,start + length)
+  editor.scrollTop = (editor.value.slice(0,start).split('\n').length - 3) * parseFloat(getComputedStyle(editor).lineHeight)
+}
+
 function evidence({field, rule}, first) {
   const {profile, fields} = data
   const spec = fields[field]
@@ -87,14 +99,19 @@ function evidence({field, rule}, first) {
   if (rule === 'binding') {
     const fixes = node('div','')
     fixes.className = 'fixes'
-    fixes.append(node('strong', 'Replace ' + field + ' with'))
+    const find = node('button','Find ' + field + ' in JSON ↑')
+    find.onclick = () => {
+      editor.value = render(record)
+      highlight(field)
+      editor.scrollIntoView({block:'center'})
+    }
+    fixes.append(find, node('strong', 'Replace ' + field + ' with'))
     for (const code of spec.codes) {
       const b = node('button',code)
       b.onclick = () => {
+        before = null
         setRecord({...record,[field]:code})
-        editor.focus({preventScroll:true})
-        const at = editor.value.indexOf('\n  "' + field + '": ') + field.length + 7
-        editor.setSelectionRange(at,at + code.length + 2)
+        highlight(field)
         el('record').scrollIntoView()
       }
       fixes.append(b)
@@ -111,9 +128,18 @@ function draw(result, error = '') {
   document.querySelector('.lede').textContent = hint
   gate('base', r4)
   gate('ca', ca)
+  for (const [id,key] of [['r4Mark',r4],['caMark',ca]]) {
+    const mark = el(id)
+    if (mark.dataset.state === key) continue
+    mark.textContent = status[key]
+    mark.dataset.state = key
+    for (const a of mark.getAnimations()) a.cancel()
+    if (key !== 'unknown') animate(mark,[{opacity:0,scale:1.18},{opacity:1,scale:1}],230)
+  }
+  el('break').disabled = !record || record.status === 'ready'
   el('summary').textContent = data.profile.release + ' ' + status[r4] + ' · CA ' + status[ca]
-  let message = ca === 'pass' ? 'Patient passes both checks.' : 'This record goes beyond the checks shown here.'
-  if (issues.length) message = issues[0].rule === 'canada' ? 'Group rejected.' : issueText(issues[0])
+  let message = ca === 'pass' ? 'The subject points to a Patient.' : 'This record goes beyond the checks shown here.'
+  if (issues.length) message = issues[0].rule === 'canada' ? 'R4 allows Group. The draft requires Patient.' : issueText(issues[0])
   el('why').textContent = error || message
   el('origin').textContent = sample || before ? 'Independent demo' : 'On this device'
   el('error').textContent = error
@@ -134,22 +160,21 @@ function draw(result, error = '') {
   el('copy').disabled = !!error
   el('copy').textContent = 'Copy JSON'
   el('details').replaceChildren()
-  if (error) el('details').append(node('p',error))
-  else {
+  if (!error) {
     if (r4 === 'unknown' && nameOnly) {
       const display = node('a','FHIR display text ↗')
       display.href = 'https://hl7.org/fhir/R4/references-definitions.html#Reference.display'
       display.target = '_blank'
       display.rel = 'noreferrer'
       el('details').append(node('p',
-        'A name is display text. These checks need a literal link such as Patient/demo to identify the resource type. A name alone stays unverified.'), display)
+        'Try a literal reference like Patient/demo. A display name gives the reader a label but leaves the resource type open.'), display)
     } else if (r4 === 'unknown') el('details').append(node('p',
       'Unverified. Use a literal subject such as Patient/demo and a text-only medicine or Medication reference. Extra fields and unresolved references can’t receive a pass.'))
     issues.forEach((issue,i) => evidence(issue, i === 0))
     if (!issues.some(i => i.field === 'subject' && i.rule !== 'canada')) evidence({field:'subject',rule:'info'},!issues.length)
   }
   route(ca === 'pass' ? 'delivered' : ca === 'unknown' ? 'review' : r4 === 'fail' ? 'blocked' : 'hold')
-  correction()
+  syncCounter({record, sample, before})
 }
 
 function setRecord(value, key = '', write = true) {
@@ -168,54 +193,6 @@ function readEditor() {
   record = null
   draw({r4:'unknown',ca:'unknown',issues:[]}, value === undefined
     ? 'Enter valid JSON to check this record.' : 'Use a MedicationRequest resource.')
-}
-
-function quiz({note,expected,suggestion}) {
-  el('clue').textContent = note.replace(/Patient\/([a-z])/g, (_, first) => first.toUpperCase())
-  const refs = [...new Set(note.match(/\bPatient\/[A-Za-z0-9-]+\b/g))]
-  const feedback = el('feedback')
-  feedback.textContent = before ? 'Sample updated.' : ''
-  el('answers').replaceChildren()
-  for (const ref of [...refs, null]) {
-    const label = ref?.slice('Patient/'.length)
-    const button = node('button', label ? label[0].toUpperCase() + label.slice(1) : 'Can’t tell')
-    if (before && ref === expected) button.setAttribute('aria-pressed','true')
-    button.onclick = () => {
-      const correct = ref === expected
-      if (correct && ref && sample && ref === suggestion.reference) applySuggestion()
-      feedback.textContent = !correct ? 'Try again. Check who the order is for.' :
-        !ref ? 'Right. Leave the chart unchanged.' : before ? 'Correct. Sample updated.' : 'Correct. Your JSON is unchanged.'
-    }
-    el('answers').append(button)
-  }
-}
-
-function applySuggestion() {
-  const {expected, suggestion} = noteSet.notes[noteIndex]
-  if (!sample || !expected || suggestion.reference !== expected) return
-  before = sample
-  setRecord({...record, subject:{reference:expected}})
-}
-
-function correction() {
-  quiz(noteSet.notes[noteIndex])
-  const {note, rule, expected, suggestion} = noteSet.notes[noteIndex]
-  el('transcript').href = 'https://github.com/PohTeyToe/fhir-proof/blob/main/bench/' + noteSet.transcript
-  el('noteIndex').textContent = 'Note ' + (noteIndex + 1) + ' of ' + noteSet.notes.length
-  el('note').textContent = note
-  el('rule').textContent = rule ?? 'No change'
-  el('expected').textContent = expected ?? 'No change'
-  el('suggest').textContent = suggestion.reference ?? 'No change'
-  el('reason').textContent = suggestion.reason.replace(/; (.)/g, (_, c) => '. ' + c.toUpperCase())
-  const subject = lab.samples[before || sample]?.record.subject
-  const old = subject?.reference ?? subject?.display ?? 'Missing'
-  el('diff').textContent = old + ' → ' + (suggestion.reference || old)
-  el('diff').hidden = !suggestion.reference || !(sample || before)
-  el('apply').hidden = !suggestion.reference || !!before
-  el('apply').disabled = !sample || suggestion.reference !== expected
-  el('undo').hidden = !before
-  el('applied').textContent = before ? 'Applied to the sample.' : !suggestion.reference ?
-    'No confirmed chart. Keep the original subject.' : !sample ? 'Reset to a sample to try the change.' : ''
 }
 
 async function start() {
@@ -238,23 +215,12 @@ async function start() {
     before = null
     setRecord(structuredClone(lab.samples[key].record),key)
   }
-  const selectSet = key => {
-    if (before) reset(before)
-    noteSet = lab[key]
-    noteIndex = key === 'original' ? 1 : noteSet.notes.findIndex(n => n.rule !== n.expected)
-    if (noteIndex < 0) noteIndex = 0
-    for (const id of ['original','heldout']) el(id).setAttribute('aria-pressed', String(id === key))
-    correction()
-  }
-  for (const id of ['original','heldout']) {
-    const {matched, notes} = lab[id]
-    el(id).querySelector('span').textContent =
-      'Claude ' + matched.model + '/' + notes.length + ' · Rule ' + matched.rule + '/' + notes.length
-    el(id).onclick = () => selectSet(id)
-  }
-  selectSet('original')
+  syncCounter = counter(lab, ref => {
+    before = sample
+    setRecord({...record, subject:{reference:ref}})
+  }, () => reset(before))
   for (const b of choices) b.onclick = () => {
-    if (sample) return reset(b.value)
+    if (sample || before) return reset(b.value)
     before = null
     if (b.value === 'Missing') delete record.subject
     else record.subject = structuredClone(lab.samples[b.value].record.subject)
@@ -262,9 +228,19 @@ async function start() {
   }
   el('paste').onclick = event => {
     event.preventDefault()
-    el('record').scrollIntoView()
+    el('json').scrollIntoView({block:'center'})
     editor.focus({preventScroll:true})
     editor.select()
+  }
+  el('inspect').onclick = event => {
+    if (!before) return
+    event.preventDefault()
+    el('record').scrollIntoView()
+    const ref = JSON.stringify(record.subject.reference)
+    const at = editor.value.lastIndexOf(ref)
+    editor.focus({preventScroll:true})
+    editor.setSelectionRange(at, at + ref.length)
+    editor.scrollTop = editor.scrollHeight
   }
   el('reset').onclick = () => reset()
   el('copy').onclick = async () => {
@@ -277,18 +253,12 @@ async function start() {
     }
   }
   editor.oninput = readEditor
-  el('explain').onclick = () => { el('method').open = true }
-  for (const id of ['prev','next','backNote','moreNote']) el(id).onclick = () => {
-    if (before) reset(before)
-    const count = noteSet.notes.length
-    noteIndex = (noteIndex + (['next','moreNote'].includes(id) ? 1 : -1) + count) % count
-    correction()
+  el('break').onclick = () => {
+    before = null
+    setRecord({...record, status:'ready'})
+    highlight('status')
+    el('record').scrollIntoView()
   }
-  el('apply').onclick = () => {
-    applySuggestion()
-    el('scene').scrollIntoView({block:'center'})
-  }
-  el('undo').onclick = () => reset(before)
   el('load').hidden = true
   el('lab').hidden = false
   reset()
