@@ -1,303 +1,267 @@
-import {inspect, rules} from './validate.mjs'
+import {check, target} from './prescription.mjs'
 
-const $ = id => document.getElementById(id)
-const all = selector => [...document.querySelectorAll(selector)]
-const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
-const json = value => JSON.stringify(value, null, 2)
-const load = async name => {
-  const response = await fetch('/data/' + name + '.json')
-  if (!response.ok) throw Error('Could not load ' + name)
-  return response.json()
+const el = id => document.getElementById(id)
+const editor = el('json')
+const choices = [...document.querySelectorAll('.choices button')]
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const status = {pass:'Pass', fail:'Fail', unknown:'Unverified'}
+const render = value => JSON.stringify(value, null, 2)
+let data, lab, record, sample, before, noteIndex = 1
+let paused = reduced.matches
+let animation
+
+function node(tag, text) {
+  const n = document.createElement(tag)
+  n.textContent = text
+  return n
 }
 
-const labels = {required:'Missing field', choice:'Conflicting choices', binding:'Invalid code', shape:'Wrong JSON type'}
-const captions = {required:'Required fields', choice:'Choose at most one', binding:'Closed code lists', shape:'JSON types'}
-const titles = {
-  planted:['50 errors planted.', '50 caught.',
-    'Claude read HL7 FHIR definitions and returned a test plan. Java rejected any check the spec does not back, then ran it on 70 synthetic records. The clean copy raised no false alarms.'],
-  clean:['70 clean records.', 'No false alarms.',
-    'Same plan, same record IDs. This server has the original records, before I changed 50 of them. Pick a record to inspect it.'],
-  public:['11 HAPI responses.', 'No issues found.',
-    'The public R4 test server sent its capability list and ten zero counts for an ID that does not exist. That checks the response envelopes, not the server data. It requested no patient records.']
-}
-let plan, fields, summary
-let target = 'planted', view = 'evidence', row = 1, column = 0
-let timer = null, through = Infinity
-const reports = {}
-const run = () => reports[target]
-const active = () => run().exchanges[row]
-const isPublic = () => target === 'public'
-const probeFor = type => plan.probes.find(p => p.resource === type)
-const cellEntries = x => x.data.entry?.map(e => e.resource) ?? [x.data]
-const matches = (x, record) => x.findings.filter(f => f.id === (record.id ?? '') && f.resource === record.resourceType)
-const selected = () => cellEntries(active())[column]
-function firstIssue(index) {
-  const x = run().exchanges[index]
-  return Math.max(0, cellEntries(x).findIndex(item => matches(x, item).length))
-}
-const nameFor = x => x.request.slice(5).split('?')[0]
-const typeFor = x => nameFor(x) === 'metadata' ? 'CapabilityStatement' : nameFor(x)
-const clause = (type, field) => `https://hl7.org/fhir/R4/${type.toLowerCase()}-definitions.html#${type}.${field.replace('[x]', '_x_')}`
-
-async function recording(name) {
-  const result = await load(name)
-  if (result.planSha256 !== summary.planSha256) throw Error('The plan has changed. Refresh the page.')
-  result.exchanges.forEach(x => { x.data = JSON.parse(x.body) })
-  reports[name] = result
+function playback() {
+  el('motion').hidden = reduced.matches || !animation
+  el('motion').classList.toggle('paused', paused)
+  el('playLabel').textContent = paused ? 'Play' : 'Pause'
+  if (animation) paused ? animation.pause() : animation.play()
 }
 
-function buttonFor(x, i, entry, j) {
-  const pending = i > through
-  const issue = matches(x, entry)[0]
-  const text = pending ? 'Waiting' : issue ? labels[issue.rule] + ' ' + issue.field : 'No finding'
-  const label = esc(typeFor(x) + ' ' + (entry.id ?? 'response') + ' · ' + text)
-  const kind = pending ? 'pending' : issue ? 'bad' : 'good'
-  return `<button class="cell ${kind}" title="${label}" aria-label="${label}" data-row="${i}" data-col="${j}"
-    aria-pressed="${row === i && column === j}">${pending ? '·' : issue ? '×' : '✓'}</button>`
+// The paper moves only as far as this actual result allows. Resize in route coordinates.
+function route() {
+  animation?.cancel()
+  const parcel = el('parcel')
+  const stop = el('scene').dataset.stop
+  if (stop === 'none') {
+    animation = null
+    playback()
+    return
+  }
+  const width = el('scene').clientWidth
+  const end = {base:.295, ca:.555, pharmacy:.805}[stop] * width - parcel.clientWidth / 2
+  const to = x => 'translateX(' + x + 'px) rotate(-8deg)'
+  const start = width * .17 - parcel.clientWidth / 2
+  const duration = stop === 'base' ? 2350 : 3650
+  animation = parcel.animate([
+    {transform:to(start), opacity:0},
+    {transform:to(start), opacity:1, offset:.09},
+    {transform:to(end), opacity:1, offset:.64},
+    {transform:to(end), opacity:1, offset:.92},
+    {transform:to(end), opacity:0}
+  ], {duration, iterations:Infinity})
+  if (paused) animation.currentTime = duration * .72
+  playback()
 }
 
-function matrix() {
-  const xs = run().exchanges
-  const visible = xs.slice(0, through + 1)
-  const count = visible.reduce((n, x) => n + x.checks, 0)
-  const found = visible.reduce((n, x) => n + x.findings.length, 0)
-  $('progress').textContent = `${visible.length}/${xs.length} requests · ${count} checks · ${found} flagged`
-  $('colsTitle').textContent = isPublic() ? 'Count response' : 'Records in response'
-  const cells = (x, i) => cellEntries(x).map((item, j) => buttonFor(x, i, item, j)).join('')
-  $('rows').innerHTML = xs.map((x, i) => `<div class="row ${i === row ? 'selected' : ''}">
-    <button class="rowName" data-row="${i}" aria-pressed="${i === row}">${esc(nameFor(x))}</button>
-    <div class="cells">${!i || isPublic() ? '<span class="http">' + (i > through ? '…' : 'HTTP ' + x.status) + '</span>' : ''}
-    ${cells(x, i)}</div></div>`).join('')
-  $('picker').innerHTML = xs.map((x, i) =>
-    `<option value="${i}" ${row === i ? 'selected' : ''}>${esc(nameFor(x))}</option>`).join('')
-  $('smallCells').innerHTML = (!row || isPublic() ?
-    '<span class="http">HTTP ' + xs[row].status + ' · ' + xs[row].checks + ' checks</span>' : '') + cells(xs[row], row)
-  $('legend').innerHTML = isPublic() ? 'Only response envelopes were checked.' :
-    '<span><b class="bad">×</b> Flagged</span><span><b class="good">✓</b> No finding</span><span>Pick a record</span>'
+function gate(id, result) {
+  const g = el(id)
+  g.dataset.state = result
+  g.querySelector('b').textContent = status[result]
+  g.querySelector('.signal').textContent = {pass:'✓', fail:'×', unknown:'?'}[result]
 }
 
-function renderCode(record, issue) {
-  const lines = [['{', '']]
-  const entries = Object.entries(record)
-  entries.forEach(([key, v], i) => {
-    const bad = issue?.properties.includes(key)
-    const value = JSON.stringify(v).replaceAll('":', '": ')
-    lines.push([`  <span class="key">${esc(JSON.stringify(key))}</span>: <span class="value">${esc(value)}</span>${i < entries.length - 1 ? ',' : ''}`, bad ? 'changed' : ''])
-  })
-  if (issue?.rule === 'required') lines.push([`  // missing &quot;${esc(issue.field)}&quot;`, 'changed'])
-  lines.push(['}', ''])
-  return lines.map(([text, style], i) =>
-    `<span class="line ${style}"><span class="ln">${String(i + 1).padStart(2, '0')}</span><span>${text}</span></span>`).join('')
-}
-
-function request(x) {
-  const [verb, path] = x.request.split(' ')
-  return `<div class="request"><b>${verb}</b> <span>${esc(path)}</span><em>${x.status} OK</em></div>`
-}
-
-function evidence(x, record, issue) {
-  const type = record.resourceType
-  const isEnvelope = !row || isPublic()
-  const title = issue ? labels[issue.rule] : 'No finding'
-  const field = issue ? '.' + issue.field : ''
-  const explain = issue ? issue.field === 'subject' && type === 'MedicationRequest'
-    ? "The prescription has no subject. The recipient can't tell who the order is for."
-    : issue.expected : !row ? 'The server advertised support for the planned searches.'
-    : isPublic() ? 'The server returned a count for the synthetic ID. The reply contained no records.'
-    : 'This record passed the checks that applied to it. You can change the JSON in Edit record.'
-  const detail = isEnvelope ? json(record).slice(0, 1800) : null
-  return `<div class="diagnosis">
-    <div class="outcome ${issue ? 'fail' : 'pass'}">${issue ? '×' : '✓'} ${title}</div>
-    <h2>${esc(type + field)}</h2>
-    <p>${esc(explain)}</p>
-    ${issue ? `<a href="${esc(issue.clause)}" target="_blank" rel="noopener">HL7 R4 · ${esc(issue.definition.split(' bind=')[0])} ↗</a>` :
-    `<a href="https://hl7.org/fhir/R4/${type.toLowerCase()}.html" target="_blank" rel="noopener">Read the HL7 definition ↗</a>`}
-    </div>
-    <div class="terminal">
-      ${request(x)}
-      <div class="codebar"><span>${isEnvelope ? 'Response' : 'Response · entry ' + (column + 1) + ' of ' + x.data.entry.length} ${!row ? '· excerpt' : ''}</span>
-      ${!isEnvelope ? `<button id="compare">${target === 'planted' ? 'Show clean copy' : 'Show test copy'} ⇄</button>` : ''}</div>
-      <pre class="code" tabindex="0">${isEnvelope ? esc(detail) : renderCode(record, issue)}</pre>
-      <details id="wire"><summary>Request and raw response body</summary><pre tabindex="0"></pre></details>
-    </div>`
-}
-
-function showWire() {
-  const d = $('wire')
-  if (!d.open || d.querySelector('pre').textContent) return
-  const x = active()
-  d.querySelector('pre').textContent = `GET ${run().base}${x.request.slice(4)}
-Accept: ${run().accept}
-User-Agent: FHIR-Proof/1.0 (read-only R4 demo)
-
-HTTP ${x.status}
-Content-Type: ${x.contentType}
-
-${x.body}`
-}
-
-function planView(x) {
-  const probe = probeFor(isPublic() && row ? 'Bundle' : typeFor(x))
-  return `<div class="plan">
-    <div class="overline">Claude Sonnet 5.5 · Recorded plan</div>
-    <h2>${esc(probe.resource)}</h2>
-    <p>${esc(probe.reason)}</p>
-    <div class="request"><b>GET</b><span>${esc(x.request.slice(4))}</span></div>
-    <dl>${rules.filter(r => probe[r].length).map(rule =>
-      `<dt>${captions[rule]} · ${probe[rule].length}</dt><dd>${probe[rule].map(f =>
-        `<a target="_blank" rel="noopener" href="${clause(probe.resource, f)}">${esc(f)}</a>`).join(' ')}</dd>`).join('')}</dl>
-    <p class="planLinks"><a href="/data/prompt.txt">Model input ↗</a><a href="/data/plan.json">All ${summary.assertions} checks ↗</a></p></div>`
-}
-
-function editorView(record) {
-  return `<div class="lab">
-    <h2>Try a change</h2>
-    <p>Use synthetic data only. These checks run in your browser. Your edits stay on this page and leave the score alone.</p>
-    <textarea id="input" aria-label="Synthetic resource JSON" spellcheck="false" autocorrect="off" autocapitalize="off">${esc(json(record))}</textarea>
-    <div class="actions"><button id="validate" class="primary">Check JSON</button>
-    <button id="repair">Load clean copy</button><button id="reset">Reset</button></div>
-    <div id="verdict" role="status"></div></div>`
-}
-
-function validate() {
-  const type = typeFor(active())
-  try {
-    const {checks, findings} = inspect(JSON.parse($('input').value), probeFor(type), fields[type])
-    $('verdict').innerHTML = `<b class="${findings.length ? 'fail' : 'pass'}">${checks} checks · ${findings.length} flagged</b>` +
-      findings.map(f => `<p><a target="_blank" rel="noopener" href="${clause(type, f.field)}">${esc(f.field)} ↗</a> ${esc(f.expected)}</p>`).join('')
-  } catch (error) {
-    $('verdict').textContent = error instanceof SyntaxError ? 'Invalid JSON. ' + error.message : error.message
+function issueText({field,rule}) {
+  const spec = data.fields[field]
+  switch (rule) {
+    case 'required': return field === 'subject' ? 'Both checks require a subject.' : 'Add the required ' + field + ' field.'
+    case 'choice': return 'Keep only one form of ' + field + '.'
+    case 'binding': return 'Choose a listed ' + field + ' code.'
+    case 'shape': return 'Expected ' + (spec.max === '*' ? 'an array of ' : 'one ') + spec.types.join(' or ') + '.'
+    case 'reference': return 'Use a nonempty string for subject.reference.'
+    case 'type': return 'The subject type and reference disagree.'
+    case 'target': return 'The subject must reference a Patient or Group.'
+    case 'canada': return 'Use a Patient reference.'
   }
 }
 
-function detail() {
-  const x = active(), record = selected()
-  const issue = matches(x, record)[0]
-  const canEdit = !isPublic() && !!row
-  if (view === 'editor' && !canEdit) view = 'evidence'
-  for (const b of all('[data-view]')) {
-    b.setAttribute('aria-pressed', b.dataset.view === view)
-    if (b.dataset.view === 'editor') b.hidden = !canEdit
+function evidence({field, rule}, first) {
+  const {profile, fields} = data
+  const spec = fields[field]
+  const row = profile.fields[field]
+  let link = row.url
+  let name = 'FHIR ' + profile.release + ' ↗'
+  let passage = spec.min + '..' + spec.max + ' ' + spec.types.join(' | ')
+  if (field === 'subject') passage += '(' + row.targets.join(' | ') + ')'
+  let explanation = row.definition
+  if (rule === 'binding') passage = 'Required · ' + spec.codes.join(' | ')
+  if (rule === 'canada') {
+    name = 'Canadian draft ↗'
+    link = profile.canada.url
+    explanation = 'The Canadian profile narrows the allowed subject to the Patient profile.'
+    passage = 'targetProfile · ' + profile.canada.targetProfile
   }
-  $('detail').innerHTML = view === 'editor' ? editorView(record)
-    : view === 'plan' ? planView(x) : evidence(x, record, issue)
-  if (view === 'editor') {
-    $('validate').onclick = validate
-    $('input').oninput = () => { $('verdict').textContent = 'Edited. Check JSON to see the result.' }
-    $('input').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) validate() }
-    $('repair').onclick = () => {
-      $('input').value = json(cellEntries(reports.clean.exchanges[row])[column])
-      validate()
+  if (rule === 'type' || rule === 'reference') {
+    link = 'https://hl7.org/fhir/R4/references-definitions.html#Reference.' + rule
+    passage = rule === 'type' ? 'If both Reference.type and Reference.reference are populated and Reference.reference is a FHIR URL, both SHALL be consistent.' : 'Reference.reference · string'
+  }
+  const item = node('details', '')
+  item.open = first
+  const title = node('summary', rule === 'info' ? 'Allowed subject types' : issueText({field,rule}))
+  const path = node('code', 'MedicationRequest.' + field)
+  const a = node('a', name)
+  a.href = link
+  a.rel = 'noreferrer'
+  a.target = '_blank'
+  item.append(title, path, node('p', explanation), node('samp', passage), a)
+  if (rule === 'binding') {
+    const fixes = node('div','')
+    fixes.className = 'fixes'
+    fixes.append(node('strong', 'Replace ' + field + ' with'))
+    for (const code of spec.codes) {
+      const b = node('button',code)
+      b.onclick = () => {
+        setRecord({...record,[field]:code})
+        editor.focus({preventScroll:true})
+        const at = editor.value.indexOf('\n  "' + field + '": ') + field.length + 7
+        editor.setSelectionRange(at,at + code.length + 2)
+        el('record').scrollIntoView()
+      }
+      fixes.append(b)
     }
-    $('reset').onclick = () => { $('input').value = json(record); validate() }
-    validate()
+    item.append(fixes)
   }
-  if ($('wire')) $('wire').ontoggle = showWire
-  if ($('compare')) $('compare').onclick = () => switchTarget(target === 'clean' ? 'planted' : 'clean', true)
+  el('details').append(item)
 }
 
-function render() {
-  matrix()
-  detail()
-  $('play').innerHTML = timer ? '<i class="pause"></i>Stop replay' : '<i class="play"></i>Replay run'
-  $('stamp').textContent = timer ? 'Playing recording' :
-    'Recorded ' + new Date(run().recorded).toLocaleDateString('en-CA', {timeZone:'America/Toronto', day:'numeric',month:'short',year:'numeric'})
-}
-
-function stop() {
-  clearTimeout(timer)
-  timer = null
-  through = Infinity
-}
-
-function replay() {
-  if (timer) { stop(); render(); return }
-  row = 1
-  column = firstIssue(row)
-  through = 0
-  view = 'plan'
-  const advance = () => {
-    if (view === 'plan') { row = 1; view = 'evidence' }
-    else if (row < run().exchanges.length - 1) row++
-    else { stop(); row = 1 }
-    through = timer ? row : Infinity
-    column = firstIssue(row)
-    if (timer) timer = setTimeout(advance, 1650)
-    render()
+function draw(result, error = '') {
+  const {r4,ca,issues} = result
+  gate('base', r4)
+  gate('ca', ca)
+  el('scene').dataset.stop = error ? 'none' : r4 !== 'pass' ? 'base' : ca !== 'pass' ? 'ca' : 'pharmacy'
+  el('try').hidden = !sample && !before
+  el('try').textContent = before ? 'Review change ↓' : 'Read correction note ↓'
+  el('see').hidden = !el('try').hidden
+  el('summary').textContent = data.profile.release + ' ' + status[r4] + ' · CA ' + status[ca]
+  let message = ca === 'pass' ? 'Patient passes both checks.' : 'This record goes beyond the checks shown here.'
+  if (issues.length) message = issues[0].rule === 'canada' ? 'Group rejected.' : issueText(issues[0])
+  el('why').textContent = error || message
+  el('origin').textContent = sample ? 'Java sample' : 'In browser'
+  el('error').textContent = error
+  editor.setAttribute('aria-invalid', String(!!error))
+  const ref = record?.subject?.reference
+  const type = target(ref)
+  const current = record && !('subject' in record) ? 'Missing' : type
+  el('reference').textContent = error ? 'Unverified' : current === 'Missing' ? 'Missing' :
+    (typeof ref === 'string' && ref ? ref : 'Unverified')
+  el('reference').title = el('reference').textContent
+  for (const b of choices) {
+    b.disabled = !!error
+    b.setAttribute('aria-pressed', String(current === b.value))
   }
-  timer = setTimeout(advance, 3300)
-  render()
+  el('copy').disabled = !!error
+  el('copy').textContent = 'Copy JSON'
+  el('details').replaceChildren()
+  if (error) el('details').append(node('p',error))
+  else {
+    if (r4 === 'unknown') el('details').append(node('p',
+      'Unverified. Use a literal subject such as Patient/demo and a text-only medicine or Medication reference. Extra fields and unresolved references can’t receive a pass.'))
+    issues.forEach((issue,i) => evidence(issue, i === 0))
+    if (!issues.some(i => i.field === 'subject' && i.rule !== 'canada')) evidence({field:'subject',rule:'info'},!issues.length)
+  }
+  route()
+  correction()
 }
 
-function select(i, j = firstIssue(i)) {
-  stop()
-  row = i
-  column = j
-  render()
+function setRecord(value, key = '', write = true) {
+  record = value
+  sample = key
+  if (write) editor.value = render(record)
+  draw(key ? lab.samples[key].result : check(record,data))
 }
 
-function step(direction) {
-  const num = run().exchanges.length
-  if (view === 'plan') return select((row + direction + num) % num)
-  let i = row, j = column + direction
-  if (j < 0) {
-    i = (row - 1 + num) % num
-    j = cellEntries(run().exchanges[i]).length - 1
-  } else if (j >= cellEntries(active()).length) {
-    i = (row + 1) % num
-    j = 0
-  }
-  select(i, j)
+function readEditor() {
+  before = null
+  sample = ''
+  let value
+  try { value = JSON.parse(editor.value) } catch { /* keep the edit intact */ }
+  if (value?.resourceType === 'MedicationRequest') return setRecord(value, '', false)
+  record = null
+  draw({r4:'unknown',ca:'unknown',issues:[]}, value === undefined
+    ? 'Enter valid JSON to check this record.' : 'Use a MedicationRequest resource.')
 }
 
-async function switchTarget(name, keep = false) {
-  stop()
-  if (!reports[name]) {
-    $('progress').textContent = 'Opening the HAPI recording…'
-    const controls = all('#workbench button, #picker, #play')
-    controls.forEach(b => b.disabled = true)
-    try { await recording(name) }
-    catch { $('progress').textContent = 'Could not load recording. Try again.'; return }
-    finally { controls.forEach(b => b.disabled = false) }
-  }
-  const sameRecords = !isPublic() && name !== 'public'
-  target = name
-  if (!keep) {
-    if (!sameRecords) { row = 1; column = firstIssue(row) }
-    view = 'evidence'
-  }
-  const [headline, score, explanation] = titles[name]
-  $('headline').innerHTML = `${headline} <span>${score}</span>`
-  $('description').textContent = explanation
-  $('download').href = '/data/' + name + '.json'
-  for (const b of all('[data-target]')) b.setAttribute('aria-pressed', b.dataset.target === name)
-  render()
+function correction() {
+  const {note, literal, suggestion} = lab.notes[noteIndex]
+  el('noteIndex').textContent = 'Note ' + (noteIndex + 1) + ' of ' + lab.notes.length
+  el('note').textContent = note
+  el('literal').textContent = literal ?? 'No change'
+  el('suggest').textContent = suggestion.reference ?? 'No change'
+  el('reason').textContent = suggestion.reason
+  const old = lab.samples[before || sample]?.record.subject?.reference ?? 'Missing'
+  el('diff').textContent = old + ' → ' + (suggestion.reference || old)
+  el('diff').hidden = !suggestion.reference || !(sample || before)
+  el('apply').hidden = !suggestion.reference || !!before
+  el('apply').disabled = !sample
+  el('undo').hidden = !before
+  el('applied').textContent = before ? 'Applied to the sample.' : !suggestion.reference ?
+    'No confirmed chart. Keep the original subject.' : !sample ? 'Reset to a sample to try the change.' : ''
 }
 
 async function start() {
-  ;[plan, fields, summary] = await Promise.all(['plan','fields','summary'].map(load))
-  await Promise.all(['planted','clean'].map(recording))
-  column = firstIssue(row)
-  $('play').disabled = false
-  $('play').onclick = replay
-  $('picker').onchange = e => select(+e.target.value)
-  $('prev').onclick = () => step(-1)
-  $('next').onclick = () => step(1)
-  for (const b of all('[data-target]')) b.onclick = () => switchTarget(b.dataset.target)
-  for (const b of all('[data-view]')) b.onclick = () => { stop(); view = b.dataset.view; render() }
-  $('workbench').addEventListener('click', e => {
-    const b = e.target.closest('[data-row]')
-    if (!b) return
-    const {row:i, col:j} = b.dataset
-    select(+i, j == null ? firstIssue(+i) : +j)
-    const parent = window.matchMedia('(max-width: 900px)').matches ? 'smallCells' : 'rows'
-    const selector = j == null ? '.rowName' : '[data-col="' + j + '"]'
-    $(parent).querySelector('[data-row="' + i + '"]' + selector)?.focus({preventScroll:true})
-  })
-  render()
+  const [profile, plan, specs, saved] = await Promise.all(['profile','plan','fields','lab'].map(async file => {
+    const response = await fetch('./data/' + file + '.json')
+    if (!response.ok) throw Error('Missing checker data')
+    return response.json()
+  }))
+  data = {profile, probe:plan.probes.find(p => p.resource === 'MedicationRequest'), fields:specs.MedicationRequest}
+  lab = saved
+  for (const {record, result} of Object.values(lab.samples)) {
+    if (render(check(record,data)) !== render(result)) throw Error('Sample mismatch')
+  }
+  document.querySelectorAll('[data-release]').forEach(n => n.textContent = profile.release)
+  el('baseSource').href = profile.fields.subject.url
+  el('caSource').href = profile.canada.url
+  el('draft').textContent = profile.canada.status
+  el('transcript').href = 'https://github.com/PohTeyToe/fhir-proof/blob/main/bench/' + lab.transcript
+  const {model,literal} = lab.matched
+  el('score').textContent = 'Exact matches with the answer key: Claude ' + model + '/' + lab.notes.length +
+    ', unique-reference rule ' + literal + '/' + lab.notes.length + '.'
+  const reset = (key = 'Group') => {
+    before = null
+    setRecord(structuredClone(lab.samples[key].record),key)
+  }
+  for (const b of choices) b.onclick = () => {
+    if (sample) return reset(b.value)
+    before = null
+    if (b.value === 'Missing') delete record.subject
+    else record.subject = {reference:b.value + '/demo'}
+    setRecord(record)
+  }
+  el('paste').onclick = event => {
+    event.preventDefault()
+    el('record').scrollIntoView()
+    editor.focus({preventScroll:true})
+    editor.select()
+  }
+  el('reset').onclick = () => reset()
+  el('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(editor.value)
+      el('copy').textContent = 'Copied'
+    } catch {
+      editor.select()
+      el('copy').textContent = 'Copy selection'
+    }
+  }
+  editor.oninput = readEditor
+  el('motion').onclick = () => { paused = !paused; playback() }
+  reduced.onchange = () => { paused = reduced.matches; playback(); route() }
+  for (const id of ['prev','next']) el(id).onclick = () => {
+    if (before) reset(before)
+    noteIndex = (noteIndex + (id === 'next' ? 1 : -1) + lab.notes.length) % lab.notes.length
+    correction()
+  }
+  el('apply').onclick = () => {
+    if (!sample) return
+    before = sample
+    setRecord({...record, subject:{reference:lab.notes[noteIndex].suggestion.reference}})
+    el('scene').scrollIntoView({block:'center'})
+  }
+  el('undo').onclick = () => reset(before)
+  el('load').hidden = true
+  el('lab').hidden = false
+  reset()
+  new ResizeObserver(route).observe(el('scene'))
 }
-start().catch(error => {
-  $('progress').textContent = 'Recording unavailable. Reload to retry.'
-  console.error(error)
+
+start().catch(() => {
+  el('lab').hidden = true
+  el('load').hidden = false
+  el('load').textContent = 'Unable to verify the sample data. Reload to try again.'
 })

@@ -5,6 +5,7 @@ import {inspect} from '../site/validate.mjs'
 
 // The page script must parse before any parity claim means anything.
 execFileSync(process.execPath, ['--check', 'site/app.js'])
+execFileSync(process.execPath, ['scripts/prescription.mjs'], {stdio:'inherit'})
 
 const read = name => JSON.parse(readFileSync('site/data/' + name + '.json'))
 const plan = read('plan')
