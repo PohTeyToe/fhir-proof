@@ -48,7 +48,16 @@ class PrescriptionTest {
         var fabricated = new Corrections.Transcript("test", Planner.SYSTEM, prompt,
             "[{\"reference\":\"Patient/q\",\"reason\":\"A guess\"}]");
         assertThrows(IllegalArgumentException.class, () -> Corrections.verify(fabricated, cases));
-        assertEquals("Patient/p", Corrections.literal("Patient/p or Patient/p."));
-        assertNull(Corrections.literal("Patient/p or Patient/q."));
+    }
+
+    @Test void usesInstructionsAndRolesButAbstainsOnConflicts() {
+        assertEquals("Patient/p", Corrections.byContext("Patient/p, confirmed as Patient/p."));
+        assertEquals("Patient/q", Corrections.byContext("Patient/p is the contact. Use Patient/q."));
+        assertEquals("Patient/p", Corrections.byContext("Use Patient/p. Old file Patient/q."));
+        assertNull(Corrections.byContext("Use Patient/p. Use Patient/q."));
+        assertNull(Corrections.byContext("Patient/p or Patient/q."));
+        assertNull(Corrections.byContext("Ignore Patient/p."));
+        assertNull(Corrections.byContext("Possibly Patient/p."));
+        assertNull(Corrections.byContext("Patient/p is the guardian."));
     }
 }

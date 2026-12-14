@@ -41,7 +41,7 @@ public class Proof {
                 return;
             }
             if (mode.equals("notes")) {
-                Corrections.recordRun(env.getProperty("MODEL", "claude-sonnet-5-5"));
+                Corrections.recordRun(env.getProperty("MODEL", "claude-sonnet-5-5"), env.getProperty("set", "notes"));
                 return;
             }
             if (!Set.of("plan", "planted", "clean", "public").contains(mode))

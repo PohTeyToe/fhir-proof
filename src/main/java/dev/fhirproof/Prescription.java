@@ -85,7 +85,7 @@ final class Prescription {
         int model = 0, literal = 0;
         for (int i = 0; i < examples.length; i++) {
             var e = examples[i];
-            String match = Corrections.literal(e.note());
+            String match = Corrections.byContext(e.note());
             if (Objects.equals(match, e.expected())) literal++;
             if (Objects.equals(answers[i].reference(), e.expected())) model++;
             notes.add(new Note(e.note(), e.expected(), match, answers[i]));
@@ -108,6 +108,6 @@ final class Prescription {
         lab.put("notes", notes);
         lab.put("matched", new TreeMap<>(Map.of("model", model, "literal", literal)));
         Files.writeString(DATA.resolve("lab.json"), JSON.writerWithDefaultPrettyPrinter().writeValueAsString(lab) + "\n");
-        System.out.printf("Exact decisions on %d notes: model %d, unique reference %d%n", notes.size(), model, literal);
+        System.out.printf("Exact decisions on %d notes: model %d, context rule %d%n", notes.size(), model, literal);
     }
 }
