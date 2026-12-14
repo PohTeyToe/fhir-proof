@@ -58,12 +58,21 @@ class Planner {
         if (model.isBlank()) throw new IllegalArgumentException("Set MODEL to an available model name");
         return switch (provider) {
             case "cli" -> new CliModel(model);
-            case "anthropic" -> AnthropicChatModel.builder().options(AnthropicChatOptions.builder()
-                .apiKey(key("ANTHROPIC_API_KEY")).model(model).maxTokens(12000).build()).build();
-            case "openai" -> OpenAiChatModel.builder().options(OpenAiChatOptions.builder()
-                .apiKey(key("OPENAI_API_KEY")).model(model).maxCompletionTokens(12000).build()).build();
+            case "anthropic", "openai" -> apiClient(provider, model,
+                key(provider.toUpperCase(Locale.ROOT) + "_API_KEY"), null);
             default -> throw new IllegalArgumentException("Use cli, anthropic or openai");
         };
+    }
+
+    static ChatModel apiClient(String provider, String model, String apiKey, String testBase) {
+        if (provider.equals("anthropic")) {
+            var options = AnthropicChatOptions.builder().apiKey(apiKey).model(model).maxTokens(12000);
+            if (testBase != null) options.baseUrl(testBase);
+            return AnthropicChatModel.builder().options(options.build()).build();
+        }
+        var options = OpenAiChatOptions.builder().apiKey(apiKey).model(model).maxCompletionTokens(12000);
+        if (testBase != null) options.baseUrl(testBase);
+        return OpenAiChatModel.builder().options(options.build()).build();
     }
 
     private static String key(String name) {
