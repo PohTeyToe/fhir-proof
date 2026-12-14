@@ -1,0 +1,406 @@
+Design an executable conformance plan for a read-only FHIR R4 search service.
+You have its advertised searchable types plus the two response envelopes.
+Work from these HL7 4.0.1 StructureDefinition rows. Each line is a field,
+min..max, allowed types and, where resolvable, a closed code binding.
+No records are available. Focus on prescription exchange and order the
+requests by risk to the receiving application. Return only this JSON schema:
+{"pageSize":integer,"probes":[{"resource":string,"reason":string,
+"required":[string],"choice":[string],"binding":[string],"shape":[string]}]}
+Choose a first page size of 10 to 25. Give one probe per supplied type,
+including CapabilityStatement and Bundle, which apply to the envelopes.
+Give a practical one-sentence reason per probe in plain English under 150 characters.
+For each list, write exact field names without the resource prefix. Keep [x].
+Choose all mandatory fields for required, every exclusive [x] with max 1 for
+choice, and every field marked bind= for binding. For shape, select fields to
+verify JSON type and array vs singleton. Cover all resource-specific fields,
+including optional ones. You may skip inherited resource metadata. Include
+each field in every applicable list. Use [] where appropriate. No wildcards,
+duplicate fields, prose outside the JSON, URLs, markdown or additional keys.
+
+AllergyIntolerance
+id 0..1 String
+meta 0..1 Meta
+implicitRules 0..1 uri
+language 0..1 code
+text 0..1 Narrative
+contained 0..* Resource
+extension 0..* Extension
+modifierExtension 0..* Extension
+identifier 0..* Identifier
+clinicalStatus 0..1 CodeableConcept
+verificationStatus 0..1 CodeableConcept
+type 0..1 code bind=allergy-intolerance-type
+category 0..* code bind=allergy-intolerance-category
+criticality 0..1 code bind=allergy-intolerance-criticality
+code 0..1 CodeableConcept
+patient 1..1 Reference
+encounter 0..1 Reference
+onset[x] 0..1 dateTime|Age|Period|Range|string
+recordedDate 0..1 dateTime
+recorder 0..1 Reference
+asserter 0..1 Reference
+lastOccurrence 0..1 dateTime
+note 0..* Annotation
+reaction 0..* BackboneElement
+
+Bundle
+id 0..1 String
+meta 0..1 Meta
+implicitRules 0..1 uri
+language 0..1 code
+identifier 0..1 Identifier
+type 1..1 code bind=bundle-type
+timestamp 0..1 instant
+total 0..1 unsignedInt
+link 0..* BackboneElement
+entry 0..* BackboneElement
+signature 0..1 Signature
+
+CapabilityStatement
+id 0..1 String
+meta 0..1 Meta
+implicitRules 0..1 uri
+language 0..1 code
+text 0..1 Narrative
+contained 0..* Resource
+extension 0..* Extension
+modifierExtension 0..* Extension
+url 0..1 uri
+version 0..1 string
+name 0..1 string
+title 0..1 string
+status 1..1 code bind=publication-status
+experimental 0..1 boolean
+date 1..1 dateTime
+publisher 0..1 string
+contact 0..* ContactDetail
+description 0..1 markdown
+useContext 0..* UsageContext
+jurisdiction 0..* CodeableConcept
+purpose 0..1 markdown
+copyright 0..1 markdown
+kind 1..1 code bind=capability-statement-kind
+instantiates 0..* canonical
+imports 0..* canonical
+software 0..1 BackboneElement
+implementation 0..1 BackboneElement
+fhirVersion 1..1 code bind=FHIR-version
+format 1..* code
+patchFormat 0..* code
+implementationGuide 0..* canonical
+rest 0..* BackboneElement
+messaging 0..* BackboneElement
+document 0..* BackboneElement
+
+DiagnosticReport
+id 0..1 String
+meta 0..1 Meta
+implicitRules 0..1 uri
+language 0..1 code
+text 0..1 Narrative
+contained 0..* Resource
+extension 0..* Extension
+modifierExtension 0..* Extension
+identifier 0..* Identifier
+basedOn 0..* Reference
+status 1..1 code bind=diagnostic-report-status
+category 0..* CodeableConcept
+code 1..1 CodeableConcept
+subject 0..1 Reference
+encounter 0..1 Reference
+effective[x] 0..1 dateTime|Period
+issued 0..1 instant
+performer 0..* Reference
+resultsInterpreter 0..* Reference
+specimen 0..* Reference
+result 0..* Reference
+imagingStudy 0..* Reference
+media 0..* BackboneElement
+conclusion 0..1 string
+conclusionCode 0..* CodeableConcept
+presentedForm 0..* Attachment
+
+Immunization
+id 0..1 String
+meta 0..1 Meta
+implicitRules 0..1 uri
+language 0..1 code
+text 0..1 Narrative
+contained 0..* Resource
+extension 0..* Extension
+modifierExtension 0..* Extension
+identifier 0..* Identifier
+status 1..1 code bind=immunization-status
+statusReason 0..1 CodeableConcept
+vaccineCode 1..1 CodeableConcept
+patient 1..1 Reference
+encounter 0..1 Reference
+occurrence[x] 1..1 dateTime|string
+recorded 0..1 dateTime
+primarySource 0..1 boolean
+reportOrigin 0..1 CodeableConcept
+location 0..1 Reference
+manufacturer 0..1 Reference
+lotNumber 0..1 string
+expirationDate 0..1 date
+site 0..1 CodeableConcept
+route 0..1 CodeableConcept
+doseQuantity 0..1 Quantity
+performer 0..* BackboneElement
+note 0..* Annotation
+reasonCode 0..* CodeableConcept
+reasonReference 0..* Reference
+isSubpotent 0..1 boolean
+subpotentReason 0..* CodeableConcept
+education 0..* BackboneElement
+programEligibility 0..* CodeableConcept
+fundingSource 0..1 CodeableConcept
+reaction 0..* BackboneElement
+protocolApplied 0..* BackboneElement
+
+MedicationAdministration
+id 0..1 String
+meta 0..1 Meta
+implicitRules 0..1 uri
+language 0..1 code
+text 0..1 Narrative
+contained 0..* Resource
+extension 0..* Extension
+modifierExtension 0..* Extension
+identifier 0..* Identifier
+instantiates 0..* uri
+partOf 0..* Reference
+status 1..1 code bind=medication-admin-status
+statusReason 0..* CodeableConcept
+category 0..1 CodeableConcept
+medication[x] 1..1 CodeableConcept|Reference
+subject 1..1 Reference
+context 0..1 Reference
+supportingInformation 0..* Reference
+effective[x] 1..1 dateTime|Period
+performer 0..* BackboneElement
+reasonCode 0..* CodeableConcept
+reasonReference 0..* Reference
+request 0..1 Reference
+device 0..* Reference
+note 0..* Annotation
+dosage 0..1 BackboneElement
+eventHistory 0..* Reference
+
+MedicationDispense
+id 0..1 String
+meta 0..1 Meta
+implicitRules 0..1 uri
+language 0..1 code
+text 0..1 Narrative
+contained 0..* Resource
+extension 0..* Extension
+modifierExtension 0..* Extension
+identifier 0..* Identifier
+partOf 0..* Reference
+status 1..1 code bind=medicationdispense-status
+statusReason[x] 0..1 CodeableConcept|Reference
+category 0..1 CodeableConcept
+medication[x] 1..1 CodeableConcept|Reference
+subject 0..1 Reference
+context 0..1 Reference
+supportingInformation 0..* Reference
+performer 0..* BackboneElement
+location 0..1 Reference
+authorizingPrescription 0..* Reference
+type 0..1 CodeableConcept
+quantity 0..1 Quantity
+daysSupply 0..1 Quantity
+whenPrepared 0..1 dateTime
+whenHandedOver 0..1 dateTime
+destination 0..1 Reference
+receiver 0..* Reference
+note 0..* Annotation
+dosageInstruction 0..* Dosage
+substitution 0..1 BackboneElement
+detectedIssue 0..* Reference
+eventHistory 0..* Reference
+
+MedicationRequest
+id 0..1 String
+meta 0..1 Meta
+implicitRules 0..1 uri
+language 0..1 code
+text 0..1 Narrative
+contained 0..* Resource
+extension 0..* Extension
+modifierExtension 0..* Extension
+identifier 0..* Identifier
+status 1..1 code bind=medicationrequest-status
+statusReason 0..1 CodeableConcept
+intent 1..1 code bind=medicationrequest-intent
+category 0..* CodeableConcept
+priority 0..1 code bind=request-priority
+doNotPerform 0..1 boolean
+reported[x] 0..1 boolean|Reference
+medication[x] 1..1 CodeableConcept|Reference
+subject 1..1 Reference
+encounter 0..1 Reference
+supportingInformation 0..* Reference
+authoredOn 0..1 dateTime
+requester 0..1 Reference
+performer 0..1 Reference
+performerType 0..1 CodeableConcept
+recorder 0..1 Reference
+reasonCode 0..* CodeableConcept
+reasonReference 0..* Reference
+instantiatesCanonical 0..* canonical
+instantiatesUri 0..* uri
+basedOn 0..* Reference
+groupIdentifier 0..1 Identifier
+courseOfTherapyType 0..1 CodeableConcept
+insurance 0..* Reference
+note 0..* Annotation
+dosageInstruction 0..* Dosage
+dispenseRequest 0..1 BackboneElement
+substitution 0..1 BackboneElement
+priorPrescription 0..1 Reference
+detectedIssue 0..* Reference
+eventHistory 0..* Reference
+
+MedicationStatement
+id 0..1 String
+meta 0..1 Meta
+implicitRules 0..1 uri
+language 0..1 code
+text 0..1 Narrative
+contained 0..* Resource
+extension 0..* Extension
+modifierExtension 0..* Extension
+identifier 0..* Identifier
+basedOn 0..* Reference
+partOf 0..* Reference
+status 1..1 code bind=medication-statement-status
+statusReason 0..* CodeableConcept
+category 0..1 CodeableConcept
+medication[x] 1..1 CodeableConcept|Reference
+subject 1..1 Reference
+context 0..1 Reference
+effective[x] 0..1 dateTime|Period
+dateAsserted 0..1 dateTime
+informationSource 0..1 Reference
+derivedFrom 0..* Reference
+reasonCode 0..* CodeableConcept
+reasonReference 0..* Reference
+note 0..* Annotation
+dosage 0..* Dosage
+
+Observation
+id 0..1 String
+meta 0..1 Meta
+implicitRules 0..1 uri
+language 0..1 code
+text 0..1 Narrative
+contained 0..* Resource
+extension 0..* Extension
+modifierExtension 0..* Extension
+identifier 0..* Identifier
+basedOn 0..* Reference
+partOf 0..* Reference
+status 1..1 code bind=observation-status
+category 0..* CodeableConcept
+code 1..1 CodeableConcept
+subject 0..1 Reference
+focus 0..* Reference
+encounter 0..1 Reference
+effective[x] 0..1 dateTime|Period|Timing|instant
+issued 0..1 instant
+performer 0..* Reference
+value[x] 0..1 Quantity|CodeableConcept|string|boolean|integer|Range|Ratio|SampledData|time|dateTime|Period
+dataAbsentReason 0..1 CodeableConcept
+interpretation 0..* CodeableConcept
+note 0..* Annotation
+bodySite 0..1 CodeableConcept
+method 0..1 CodeableConcept
+specimen 0..1 Reference
+device 0..1 Reference
+referenceRange 0..* BackboneElement
+hasMember 0..* Reference
+derivedFrom 0..* Reference
+component 0..* BackboneElement
+
+Procedure
+id 0..1 String
+meta 0..1 Meta
+implicitRules 0..1 uri
+language 0..1 code
+text 0..1 Narrative
+contained 0..* Resource
+extension 0..* Extension
+modifierExtension 0..* Extension
+identifier 0..* Identifier
+instantiatesCanonical 0..* canonical
+instantiatesUri 0..* uri
+basedOn 0..* Reference
+partOf 0..* Reference
+status 1..1 code bind=event-status
+statusReason 0..1 CodeableConcept
+category 0..1 CodeableConcept
+code 0..1 CodeableConcept
+subject 1..1 Reference
+encounter 0..1 Reference
+performed[x] 0..1 dateTime|Period|string|Age|Range
+recorder 0..1 Reference
+asserter 0..1 Reference
+performer 0..* BackboneElement
+location 0..1 Reference
+reasonCode 0..* CodeableConcept
+reasonReference 0..* Reference
+bodySite 0..* CodeableConcept
+outcome 0..1 CodeableConcept
+report 0..* Reference
+complication 0..* CodeableConcept
+complicationDetail 0..* Reference
+followUp 0..* CodeableConcept
+note 0..* Annotation
+focalDevice 0..* BackboneElement
+usedReference 0..* Reference
+usedCode 0..* CodeableConcept
+
+ServiceRequest
+id 0..1 String
+meta 0..1 Meta
+implicitRules 0..1 uri
+language 0..1 code
+text 0..1 Narrative
+contained 0..* Resource
+extension 0..* Extension
+modifierExtension 0..* Extension
+identifier 0..* Identifier
+instantiatesCanonical 0..* canonical
+instantiatesUri 0..* uri
+basedOn 0..* Reference
+replaces 0..* Reference
+requisition 0..1 Identifier
+status 1..1 code bind=request-status
+intent 1..1 code bind=request-intent
+category 0..* CodeableConcept
+priority 0..1 code bind=request-priority
+doNotPerform 0..1 boolean
+code 0..1 CodeableConcept
+orderDetail 0..* CodeableConcept
+quantity[x] 0..1 Quantity|Ratio|Range
+subject 1..1 Reference
+encounter 0..1 Reference
+occurrence[x] 0..1 dateTime|Period|Timing
+asNeeded[x] 0..1 boolean|CodeableConcept
+authoredOn 0..1 dateTime
+requester 0..1 Reference
+performerType 0..1 CodeableConcept
+performer 0..* Reference
+locationCode 0..* CodeableConcept
+locationReference 0..* Reference
+reasonCode 0..* CodeableConcept
+reasonReference 0..* Reference
+insurance 0..* Reference
+supportingInfo 0..* Reference
+specimen 0..* Reference
+bodySite 0..* CodeableConcept
+note 0..* Annotation
+patientInstruction 0..1 string
+relevantHistory 0..* Reference
