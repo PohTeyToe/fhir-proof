@@ -8,7 +8,9 @@
   <link rel="icon" href="rx.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=1a94acad3694">
+  <link rel="stylesheet" href="cafex.css?v=e43ba502c685">
   <script type="module" src="app.js?v=e5f1e1ad34a9"></script>
+  <script type="module" src="cafex-view.mjs?v=9abef2c3942e"></script>
 </head>
 <body>
   <header class="wrap">
@@ -67,6 +69,60 @@
         <p>My Spring Boot service <a href="https://github.com/PohTeyToe/fhir-proof/blob/main/src/test/java/dev/fhirproof/PrescriptionTest.java#L53-L65" target="_blank" rel="noreferrer">accepts Creek and Frost&nbsp;↗</a>. Only Creek matches the <a href="https://github.com/PohTeyToe/fhir-proof/blob/main/bench/heldout.json#L5" target="_blank" rel="noreferrer">answer key&nbsp;↗</a>. Delivery also needs your approval.</p>
       </aside>
       </div>
+      <section class="wrap" id="cafex" aria-labelledby="cafexTitle">
+        <div class="question">
+          <p class="kicker">Canada Health Infoway · CA:FeX</p>
+          <h2 id="cafexTitle">How did your server resolve the patient ID search?</h2>
+          <p>Infoway’s CA:FeX server rules require <code>Patient?identifier</code>. All four packages I checked point to the same search definition. None includes it. Did you use <a href="https://hl7.org/fhir/R4/patient.html#search" target="_blank" rel="noreferrer">R4’s standard definition?&nbsp;↗</a></p>
+          <blockquote>
+            "By utilizing a FHIR server based on CA:FeX, Venuiti ensured predictable operations and allowed for independent development paths for both edge and central servers."
+            <a href="https://venuitihealth.com/venuiti-cafex-implementation/" target="_blank" rel="noreferrer">Venuiti’s case study&nbsp;↗</a>
+          </blockquote>
+          <p class="scope">I checked only Infoway’s public files. I didn’t test Venuiti’s server.</p>
+        </div>
+        <div class="package">
+          <div class="checkHeading">
+            <h3>Check a CA:FeX package</h3>
+            <time datetime="2026-12-14">Checked Dec 14, 2026</time>
+          </div>
+          <div id="versions" role="group" aria-label="CA:FeX version"></div>
+          <p id="lookup" role="status">Loading package excerpts…</p>
+          <div id="findings" hidden>
+            <details open id="identifierCheck">
+              <summary></summary>
+              <div class="evidence"></div>
+              <p class="validator"></p>
+              <samp></samp>
+            </details>
+            <details id="categoryCheck">
+              <summary></summary>
+              <div class="evidence"></div>
+              <p>The DiagnosticReport category URL has an extra h. The HL7 validator didn’t flag it.</p>
+            </details>
+            <details id="statusCheck">
+              <summary></summary>
+              <label>Search parameter <select id="nameParam"></select></label>
+              <div class="evidence"></div>
+              <p><a href="https://hl7.org/fhir/R4/searchparameter-definitions.html#SearchParameter.status" target="_blank" rel="noreferrer">FHIR R4 requires one status&nbsp;↗</a>. This file has none. The line above identifies the resource.</p>
+              <p class="validator"></p>
+              <samp></samp>
+            </details>
+            <details id="compositionCheck">
+              <summary></summary>
+              <p>These seven Bundle parameters use the code <b>composition</b> and the type <b>reference</b>. Only author and patient point to References.</p>
+              <label>Expression <select id="pathParam"></select></label>
+              <div class="evidence"></div>
+              <p id="pathType"></p>
+              <p>I compared each path with the <a href="https://hl7.org/fhir/R4/search.html#reference" target="_blank" rel="noreferrer">R4 reference search rules&nbsp;↗</a>. The HL7 validator didn’t flag these differences.</p>
+            </details>
+            <div class="sources">
+              <a id="packageSource">Download package ↓</a>
+              <a id="rawReport" target="_blank" rel="noreferrer">Raw validator output ↗</a>
+              <a href="https://github.com/PohTeyToe/fhir-proof/blob/f3671eb0ec90938535eb2f9a8785e7236f99d34f/scripts/cafex.mjs" target="_blank" rel="noreferrer">Run the checks ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
       <section id="notes" aria-labelledby="noteTitle">
         <div class="wrap">
           <div class="chapter">
