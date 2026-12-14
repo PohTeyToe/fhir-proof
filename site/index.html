@@ -22,9 +22,9 @@
     <div id="lab" hidden>
       <section class="hero" aria-label="Test a prescription">
         <div class="wrap intro">
-          <a class="artifact" href="https://venuitihealth.com/eprescribing/#e-prescribing-canada" target="_blank" rel="noreferrer">Venuiti ePrescription <span>·</span> e-Rx #A4-90217 ↗</a>
-          <h1>A name alone leaves<br>the chart <em>unverified.</em></h1>
-          <p class="lede">Venuiti’s sample shows a patient name. Try that here with a fictional name, then add a chart link.</p>
+          <a class="artifact" href="https://venuitihealth.com/eprescribing/#e-prescribing-canada" target="_blank" rel="noreferrer">Venuiti’s sample e-Rx <span id="slip"></span> ↗</a>
+          <h1></h1>
+          <p class="lede"></p>
           <div class="choices" role="group" aria-label="Replace the subject">
             <button value="Name"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M5 16q4-6 8 0m2-6h4m-4 4h3"/></svg>Name only</button>
             <button value="Patient"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2q0-6 8-6t8 6v2"/></svg>Patient</button>
@@ -65,8 +65,8 @@
       </section>
       <div class="wrap">
       <aside class="context" aria-label="Venuiti's public descriptions">
-        <p><a href="https://venuitihealth.com/eprescribing/#patient-safety" target="_blank" rel="noreferrer">“Structured prescriptions travel from EMR to pharmacy system” ↗</a></p>
-        <p>Venuiti describes <a href="https://venuitihealth.com/eprescribing/#canadian-health-standards" target="_blank" rel="noreferrer">Canada Health Infoway national standards ↗</a> and <a href="https://venuitihealth.com/conformance-tooling/" target="_blank" rel="noreferrer">side-by-side spec comparisons ↗</a>.</p>
+        <p><a href="https://venuitihealth.com/eprescribing/#patient-safety" target="_blank" rel="noreferrer">“Structured prescriptions travel from EMR to pharmacy&nbsp;system”&nbsp;↗</a></p>
+        <p>Venuiti says ePrescription is <a href="https://venuitihealth.com/eprescribing/#canadian-health-standards" target="_blank" rel="noreferrer">built on Canada Health Infoway national standards&nbsp;↗</a>. Its testing tools offer <a href="https://venuitihealth.com/conformance-tooling/" target="_blank" rel="noreferrer">side-by-side spec comparisons&nbsp;↗</a>.</p>
       </aside>
       <section id="clerk">
         <div class="slip">
@@ -115,7 +115,7 @@
         </div>
       </section>
       <details id="method"><summary>How Java and Spring AI fit in</summary>
-        <p>I used the number and the visible Patient line on <a href="https://venuitihealth.com/eprescribing/#e-prescribing-canada">Venuiti’s example slip</a>. I replaced the name and medication with fictional values and put the name in subject.display. The website shows a slip. Only Venuiti knows what its system sends. This independent demo checks my example JSON.</p>
+        <p>I used the number and the visible Patient line on <a href="https://venuitihealth.com/eprescribing/#e-prescribing-canada">Venuiti’s example slip</a>. I replaced the name and medication with fictional values and put the name in subject.display. The site shows the slip. This independent demo checks my example JSON. I haven’t tested Venuiti’s software or seen its messages.</p>
         <p>The illustrated pharmacy and its delivery rules are fictional. I chose the Canadian Baseline draft to demonstrate a stricter subject check. I have no evidence that Venuiti uses that draft.</p>
         <p><a href="https://github.com/PohTeyToe/fhir-proof/blob/main/src/main/java/dev/fhirproof/Prescription.java">Spring Boot</a> checks the samples and saves the results. The browser checks edits locally. Both check required fields, choices, top-level shapes, selected codes and the literal subject type. The Canadian check only adds the draft's subject restriction.</p>
         <p>A pass covers this subset only. No server receives the order. This page never resolves references, checks clinical decisions or certifies a profile.</p>

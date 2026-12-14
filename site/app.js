@@ -6,8 +6,20 @@ const editor = el('json')
 const choices = [...document.querySelectorAll('.choices button')]
 const status = {pass:'Pass', fail:'Fail', unknown:'Unverified'}
 const render = value => JSON.stringify(value, null, 2)
-let data, lab, record, sample, before, noteIndex = 1
-let set
+let data, lab, record, sample, before, noteSet, noteIndex
+
+const stories = {
+  Name: ['A name alone leaves', 'the chart ', 'unverified.',
+    'I tried the Patient line on Venuiti’s slip with a made-up name. Choose Patient to add a chart link.'],
+  Patient: ['One chart link', 'clears ', 'both checks.',
+    'This order points to one Patient. Both R4 and the Canadian draft allow that type of reference.'],
+  Group: ['A group passes R4', 'but ', 'fails the draft.',
+    'FHIR allows a prescription for a group. The Canadian Baseline draft limits the subject to a Patient.'],
+  Missing: ['No subject means', 'the order ', 'stops.',
+    'Both checks require a subject. Choose Patient to restore the link to an individual chart.'],
+  Custom: ['Your prescription,', 'checked ', 'locally.',
+    'The two checks use the JSON in the editor. Choose a sample subject to replace just that field.']
+}
 
 function node(tag, text) {
   const n = document.createElement(tag)
@@ -94,13 +106,16 @@ function evidence({field, rule}, first) {
 
 function draw(result, error = '') {
   const {r4,ca,issues} = result
+  const [lead, line, accent, hint] = stories[sample || (before ? 'Patient' : 'Custom')]
+  document.querySelector('h1').replaceChildren(lead, node('br',''), line, node('em',accent))
+  document.querySelector('.lede').textContent = hint
   gate('base', r4)
   gate('ca', ca)
   el('summary').textContent = data.profile.release + ' ' + status[r4] + ' · CA ' + status[ca]
   let message = ca === 'pass' ? 'Patient passes both checks.' : 'This record goes beyond the checks shown here.'
   if (issues.length) message = issues[0].rule === 'canada' ? 'Group rejected.' : issueText(issues[0])
   el('why').textContent = error || message
-  el('origin').textContent = sample ? 'Sample prescription' : 'On this device'
+  el('origin').textContent = sample || before ? 'Independent demo' : 'On this device'
   el('error').textContent = error
   editor.setAttribute('aria-invalid', String(!!error))
   const ref = record?.subject?.reference
@@ -171,17 +186,17 @@ function quiz({note,expected,suggestion}) {
 }
 
 function applySuggestion() {
-  const {expected, suggestion} = set.notes[noteIndex]
+  const {expected, suggestion} = noteSet.notes[noteIndex]
   if (!sample || !expected || suggestion.reference !== expected) return
   before = sample
   setRecord({...record, subject:{reference:expected}})
 }
 
 function correction() {
-  quiz(set.notes[noteIndex])
-  const {note, rule, expected, suggestion} = set.notes[noteIndex]
-  el('transcript').href = 'https://github.com/PohTeyToe/fhir-proof/blob/main/bench/' + set.transcript
-  el('noteIndex').textContent = 'Note ' + (noteIndex + 1) + ' of ' + set.notes.length
+  quiz(noteSet.notes[noteIndex])
+  const {note, rule, expected, suggestion} = noteSet.notes[noteIndex]
+  el('transcript').href = 'https://github.com/PohTeyToe/fhir-proof/blob/main/bench/' + noteSet.transcript
+  el('noteIndex').textContent = 'Note ' + (noteIndex + 1) + ' of ' + noteSet.notes.length
   el('note').textContent = note
   el('rule').textContent = rule ?? 'No change'
   el('expected').textContent = expected ?? 'No change'
@@ -192,7 +207,7 @@ function correction() {
   el('diff').textContent = old + ' → ' + (suggestion.reference || old)
   el('diff').hidden = !suggestion.reference || !(sample || before)
   el('apply').hidden = !suggestion.reference || !!before
-  el('apply').disabled = !sample || suggestion.reference !== set.notes[noteIndex].expected
+  el('apply').disabled = !sample || suggestion.reference !== expected
   el('undo').hidden = !before
   el('applied').textContent = before ? 'Applied to the sample.' : !suggestion.reference ?
     'No confirmed chart. Keep the original subject.' : !sample ? 'Reset to a sample to try the change.' : ''
@@ -206,6 +221,7 @@ async function start() {
   }))
   data = {profile, probe:plan.probes.find(p => p.resource === 'MedicationRequest'), fields:specs.MedicationRequest}
   lab = saved
+  el('slip').textContent = '#' + lab.samples.Name.record.id
   for (const {record, result} of Object.values(lab.samples)) {
     if (render(check(record,data)) !== render(result)) throw Error('Sample mismatch')
   }
@@ -219,8 +235,8 @@ async function start() {
   }
   const selectSet = key => {
     if (before) reset(before)
-    set = lab[key]
-    noteIndex = key === 'original' ? 1 : set.notes.findIndex(n => n.rule !== n.expected)
+    noteSet = lab[key]
+    noteIndex = key === 'original' ? 1 : noteSet.notes.findIndex(n => n.rule !== n.expected)
     if (noteIndex < 0) noteIndex = 0
     for (const id of ['original','heldout']) el(id).setAttribute('aria-pressed', String(id === key))
     correction()
@@ -259,7 +275,8 @@ async function start() {
   el('explain').onclick = () => { el('method').open = true }
   for (const id of ['prev','next','backNote','moreNote']) el(id).onclick = () => {
     if (before) reset(before)
-    noteIndex = (noteIndex + (['next','moreNote'].includes(id) ? 1 : -1) + set.notes.length) % set.notes.length
+    const count = noteSet.notes.length
+    noteIndex = (noteIndex + (['next','moreNote'].includes(id) ? 1 : -1) + count) % count
     correction()
   }
   el('apply').onclick = () => {

@@ -36,7 +36,7 @@ em:after{content:'';position:absolute;left:0;right:1%;bottom:-11px;height:11px;b
 .intro{position:relative;pointer-events:none;padding-block:clamp(35px,3.5vw,62px)}
 .intro h1,.intro .gates,.intro small,.artifact,.lede{width:fit-content;pointer-events:auto}
 .artifact{font-size:15px;letter-spacing:-.015em;border-bottom:1px solid #1264a959;padding-bottom:3px}
-.artifact span{margin:0 4px}
+.artifact span{font-family:var(--mono);font-weight:500}
 .lede{max-width:min(42%,470px);font-size:17px;line-height:1.5;margin-bottom:24px}
 .intro .choices{pointer-events:auto}
 .scene{position:absolute;inset:0 0 0 auto;width:min(67%,1060px);background:url(lake.svg) center/100% 100% no-repeat;z-index:-1}
@@ -84,7 +84,7 @@ em:after{content:'';position:absolute;left:0;right:1%;bottom:-11px;height:11px;b
 .source{white-space:nowrap}
 .arrow{font-size:34px;font-weight:400;color:#597387;align-self:flex-end}
 .context{display:flex;align-items:center;gap:24px;padding:22px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
-.context p:first-child{font-size:18px;line-height:1.35;letter-spacing:-.025em;border-right:1px solid var(--line);padding-right:24px;flex:1}
+.context p:first-child{font-size:19px;line-height:1.35;text-wrap:balance;letter-spacing:-.025em;border-right:1px solid var(--line);padding-right:24px;flex:1}
 .context p:first-child a{color:var(--ink)}
 .context p+p{flex:1.12}
 #clerk{display:grid;grid-template-columns:1fr 1fr;border:1px solid #cfdee2;border-radius:20px;box-shadow:0 4px 15px #15384a08;margin:28px auto 52px;overflow:hidden}
