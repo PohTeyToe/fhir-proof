@@ -6,6 +6,11 @@ from pathlib import Path
 from fixture import BLUEPRINTS, KEY, records
 
 
+def canonical(value):
+    # Python equates False with 0. FHIR JSON distinguishes them.
+    return json.dumps(value, sort_keys=True)
+
+
 def expected():
     assert set(KEY) == set(BLUEPRINTS)
     answers = []
@@ -14,7 +19,7 @@ def expected():
         planted = records(kind, True)
         for (good, _), (bad, case) in zip(clean, planted, strict=True):
             assert good["id"] == bad["id"]
-            assert (good != bad) == bool(case)
+            assert (canonical(good) != canonical(bad)) == bool(case)
             if case:
                 answers.append((kind, bad["id"], case[0], case[1]))
     assert len(set(answers)) == len(answers) == 50
@@ -31,7 +36,7 @@ def grade(report, planted):
         if payload["resourceType"] == "Bundle":
             kind = exchange["request"].split("/")[1].split("?")[0]
             actual = [e["resource"] for e in payload["entry"]]
-            assert actual == [r for r, _ in records(kind, planted)]
+            assert canonical(actual) == canonical([r for r, _ in records(kind, planted)])
             seen.append(kind)
         for f in exchange["findings"]:
             assert f["clause"].startswith("https://hl7.org/fhir/R4/") and f["expected"]
