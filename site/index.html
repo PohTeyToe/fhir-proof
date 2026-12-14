@@ -7,8 +7,8 @@
   <meta name="description" content="Review Claude’s recorded choice, try a wrong chart against the Java ID check and decide whether to send a fictional prescription.">
   <link rel="icon" href="rx.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=a0f02e82318e">
-  <script type="module" src="app.js?v=115d1d0c3ce9"></script>
+  <link rel="stylesheet" href="style.css?v=690711b07f39">
+  <script type="module" src="app.js?v=61eb95b25490"></script>
 </head>
 <body>
   <header class="wrap">
@@ -23,7 +23,7 @@
       <section class="hero" aria-label="Review a fictional prescription">
         <div class="wrap intro">
           <a class="artifact" href="https://venuitihealth.com/eprescribing/#e-prescribing-canada" target="_blank" rel="noreferrer">Venuiti’s sample e-Rx <span id="slip"></span> ↗</a>
-          <h1 aria-live="polite"></h1>
+          <h1></h1>
           <p class="lede"><b>Clerk’s note</b> “<span id="callback"></span>”</p>
           <div class="gates">
             <div class="gate">
@@ -49,7 +49,7 @@
           <svg id="flock" viewBox="0 0 160 92" aria-hidden="true"><path d="M62 36q18 0 24 14 8-16 24-16M6 79q13-3 22 8 3-12 16-16M123 9q11 0 17 8 3-10 15-12"/></svg>
           <img class="store" src="pharmacy.svg" alt="">
           <div class="crossing" aria-hidden="true"><div id="barrier"></div></div>
-          <div id="sign"><span id="shopState"></span></div>
+          <div id="sign"><span id="shopState" role="status"></span></div>
           <div id="flight" aria-hidden="true">
             <div id="parcel">
               <img id="farWing" src="far-wing.svg" alt="">
@@ -62,9 +62,9 @@
         </div>
       </section>
       <div class="wrap">
-      <aside class="context" aria-label="Venuiti's public descriptions">
+      <aside class="context" aria-label="Venuiti’s description and my test">
         <p><a href="https://venuitihealth.com/eprescribing/#patient-safety" target="_blank" rel="noreferrer">“Structured prescriptions travel from EMR to pharmacy&nbsp;system”&nbsp;↗</a></p>
-        <p>Venuiti says ePrescription is <a href="https://venuitihealth.com/eprescribing/#canadian-health-standards" target="_blank" rel="noreferrer">built on Canada Health Infoway national standards&nbsp;↗</a>. Its testing tools offer <a href="https://venuitihealth.com/conformance-tooling/" target="_blank" rel="noreferrer">side-by-side spec comparisons&nbsp;↗</a>.</p>
+        <p>My Spring Boot service <a href="https://github.com/PohTeyToe/fhir-proof/blob/main/src/test/java/dev/fhirproof/PrescriptionTest.java#L53-L65" target="_blank" rel="noreferrer">accepts both Creek and Frost ↗</a>. Only Creek matches the <a href="https://github.com/PohTeyToe/fhir-proof/blob/main/bench/heldout.json#L5" target="_blank" rel="noreferrer">answer key ↗</a>. Delivery also needs your approval.</p>
       </aside>
       </div>
       <section id="notes" aria-labelledby="noteTitle">
@@ -72,7 +72,7 @@
           <div class="chapter">
             <div>
               <p class="kicker">At the pharmacy counter</p>
-              <h2 id="noteTitle">When should Claude leave it blank?</h2>
+              <h2 id="noteTitle">Should Claude leave the chart blank?</h2>
             </div>
             <button id="write" class="outline"><svg viewBox="0 0 24 24"><path d="m4 15 12-12 5 5-12 12-6 1zM14 5l5 5"/></svg><span>Write a note</span></button>
           </div>
@@ -157,18 +157,18 @@
             <div><p class="kicker">Inside the prescription</p><h2 id="recordTitle">Which references pass both checks?</h2></div>
             <button id="break" class="outline">Try a bad status <span aria-hidden="true">↘</span></button>
           </div>
-          <div class="choices subjects" role="group" aria-label="Replace the subject">
-            <button value="Name"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M5 16q4-6 8 0m2-6h4m-4 4h3"/></svg>Name only</button>
-            <button value="Patient"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2q0-6 8-6t8 6v2"/></svg>Patient</button>
-            <button value="Group"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.8"/><path d="M2 21v-2q0-6 7-6t7 6v2M16 4a3.5 3.5 0 0 1 0 7m2 3q4 1 4 5v2"/></svg>Group</button>
-            <button value="Missing"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>Missing</button>
-          </div>
           <div class="work">
             <div class="editor">
               <div class="bar"><h3>MedicationRequest</h3><button id="reset">Reset</button><button id="copy">Copy JSON</button></div>
               <label for="json">Fictional JSON only. Edits stay in this tab.</label>
               <textarea id="json" rows="13" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="error"></textarea>
               <p role="alert" id="error"></p>
+            </div>
+            <div class="choices subjects" role="group" aria-label="Replace the subject">
+              <button value="Name"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M5 16q4-6 8 0m2-6h4m-4 4h3"/></svg>Name only</button>
+              <button value="Patient"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2q0-6 8-6t8 6v2"/></svg>Patient</button>
+              <button value="Group"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.8"/><path d="M2 21v-2q0-6 7-6t7 6v2M16 4a3.5 3.5 0 0 1 0 7m2 3q4 1 4 5v2"/></svg>Group</button>
+              <button value="Missing"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>Missing</button>
             </div>
             <div class="proof">
               <div class="receipt">
@@ -193,12 +193,12 @@
           <div>
             <p class="kicker">Behind the counter</p>
             <h2 id="methodTitle">How I built Rx Relay</h2>
-            <p>I built this Spring Boot service with AI agents. Both charts appear in the clerk’s note. Only Creek came first. That’s the part I asked Claude to read.</p>
+            <p>I built this Spring Boot service with AI agents. I asked Claude to read phrases like “the first one” and kept the checks in Java.</p>
             <dl>
               <div><dt><a href="https://github.com/PohTeyToe/fhir-proof/blob/main/src/main/java/dev/fhirproof/Corrections.java">Spring AI ↗</a></dt>
                 <dd>Claude reads the fictional notes in a separate run. Java rejects any proposed chart ID missing from its note. This page replays the saved answers and runs the same ID check locally.</dd></div>
               <div><dt><a href="https://github.com/PohTeyToe/fhir-proof/blob/main/bench/heldout.json">Note 4 ↗</a></dt>
-                <dd>I added Frost and Birch as test proposals. Frost passes the ID check but disagrees with the answer key. Birch never appears in the note. Only a recorded choice that matches the key can go to you for approval.</dd></div>
+                <dd>I supplied Frost and Birch as test proposals. Only a recorded choice that matches the key can reach approval. A real clerk wouldn’t have that key.</dd></div>
               <div><dt><a href="https://github.com/PohTeyToe/fhir-proof/blob/main/src/main/java/dev/fhirproof/Prescription.java">Spring Boot ↗</a></dt>
                 <dd>Java checks the order against FHIR rules and the draft’s Patient restriction. The browser checks edits locally. <a href="https://github.com/PohTeyToe/fhir-proof/blob/main/scripts/prescription.mjs">Compare both on 34 cases ↗</a></dd></div>
             </dl>
@@ -207,7 +207,8 @@
           <div class="window" aria-hidden="true"><img src="workbench.svg" alt=""></div>
         </div>
         <details><summary>What came from Venuiti’s example?</summary>
-          <p>I borrowed the number and the visible Patient line from <a href="https://venuitihealth.com/eprescribing/#e-prescribing-canada">Venuiti’s public slip</a>. I put a fictional name in subject.display and made up the rest of the order. I haven’t tested Venuiti’s software or seen its underlying messages.</p>
+          <p>Venuiti says ePrescription is <a href="https://venuitihealth.com/eprescribing/#canadian-health-standards" target="_blank" rel="noreferrer">built on Canada Health Infoway national standards&nbsp;↗</a>. Its testing tools offer <a href="https://venuitihealth.com/conformance-tooling/" target="_blank" rel="noreferrer">side-by-side spec comparisons&nbsp;↗</a>.</p>
+          <p>I borrowed the number from <a href="https://venuitihealth.com/eprescribing/#e-prescribing-canada">Venuiti’s public slip</a>. I made up the order, starting with a Group reference. “Name only” uses a fictional name to represent the visible Patient line. I haven’t tested Venuiti’s software or seen its underlying messages.</p>
           <p>The pharmacy and its delivery rules are fictional. I chose the Canadian Baseline draft to show what a tighter subject rule does. I have no evidence that Venuiti uses that draft.</p>
         </details>
       </section>

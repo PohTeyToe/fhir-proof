@@ -1,20 +1,30 @@
 # Rx Relay
 
-[Try the prescription checker](https://pohteytoe.github.io/fhir-proof/). Start with the name on the slip. Choose Patient, then Group, then Missing. Paste a made-up MedicationRequest, edit a field and follow the failed rule to the spec. Never paste real patient information.
+[Try Rx Relay](https://pohteytoe.github.io/fhir-proof/). The prescriber confirmed “the first one.” A clerk listed two charts. Which one belongs on the prescription? Never enter real patient information.
 
 I built this from the [AI + Java Developer posting](https://devstaff.ca/job-openings/) with AI agents as my dev team. Venuiti and DevStaff weren't involved.
 
-## What the slip can tell us
+## Two charts. One Rx. Claude chose Creek.
 
-[Venuiti’s public ePrescription example](https://venuitihealth.com/eprescribing/#e-prescribing-canada) shows e-Rx #A4-90217 with a name on the Patient line. Venuiti describes [structured delivery to a pharmacy](https://venuitihealth.com/eprescribing/#patient-safety), [Canada Health Infoway standards](https://venuitihealth.com/eprescribing/#canadian-health-standards) and [side-by-side conformance testing](https://venuitihealth.com/conformance-tooling/). That gave me a test case. Can the checker tell what kind of chart the prescription points to from the visible line alone?
+[Held-out note 4](bench/heldout.json#L5) lists Patient/creek first and Patient/frost second. [Claude’s recorded answer](bench/transcript-1797232972652.json) picks Creek. The [context rule](site/context.mjs) leaves the choice open. [Spring AI](src/main/java/dev/fhirproof/Corrections.java) sent the notes without the answer key.
 
-I used the sample number as a local fixture ID and represented the line as `subject.display` with a fictional name. I chose the other fields myself. No reference appears in that input, so the checker reports **Unverified**. The slip is a public illustration. I have no access to Venuiti’s underlying message and did not test its product. No result here implies a defect or a requirement for Venuiti to use the Canadian draft.
+Try **Test Frost**. Java accepts Frost because that exact ID appears in the note. The demo’s answer key catches the wrong chart. **Test Birch** fails the Java check itself. I supplied those two alternatives to [the same Java verifier in a test](src/test/java/dev/fhirproof/PrescriptionTest.java). Neither came from Claude. GitHub Pages repeats that ID check in the browser.
 
-## Why the prescription stops
+Choose **Back to Creek**, then **Approve Creek**. The jay carries the slip past the barrier. **See the JSON** selects the new `subject.reference`. Undo restores the previous sample. Only a recorded choice that passes the ID check and matches the key can reach approval. A real clerk wouldn’t have an answer key. Checking for an ID alone cannot identify the right person.
+
+To reproduce the three ID decisions, run `mvn -B -ntp -Dtest=PrescriptionTest test` and `node scripts/prescription.mjs`. The second command also compares every saved answer with the raw transcripts. [Run the lab](#run-the-lab) to regenerate the export and compare all 34 prescription cases with Spring Boot.
+
+## Where the prescription came from
+
+[Venuiti’s public ePrescription example](https://venuitihealth.com/eprescribing/#e-prescribing-canada) shows e-Rx #A4-90217 with a name on the Patient line. Venuiti describes [structured delivery to a pharmacy](https://venuitihealth.com/eprescribing/#patient-safety), [Canada Health Infoway standards](https://venuitihealth.com/eprescribing/#canadian-health-standards) and [side-by-side conformance testing](https://venuitihealth.com/conformance-tooling/).
+
+I borrowed the sample number. I made up the callback, pharmacy and order, starting with a Group reference as in the recorded prompt. In the editor, **Name only** represents the visible line as `subject.display` with a fictional name. No reference appears in that input, so the checker reports **Unverified**. The slip is a public illustration. I have no access to Venuiti’s underlying message and did not test its product. No result here implies a defect or a requirement for Venuiti to use the Canadian draft.
+
+## What the structural checks cover
 
 For MedicationRequest.subject, [FHIR R4](https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.subject) requires a single reference and allows Patient or Group. [HL7 Canada's draft](https://github.com/HL7-Canada/ca-baseline/blob/c3c630dc1c94e5c0d002cd123d2e4afabb101ae6/input/resources/structuredefinition-profile-medicationrequest.json#L113-L119) narrows the target to its Patient profile. A group clears the base check and fails that restriction. The draft is a test case. This demo makes no claim about any deployed pharmacy, national mandate or certification.
 
-The order, pharmacy and notes are fictional. When both checks pass, the crossing opens and the jay drops off the slip. No prescription travels anywhere. [Spring Boot](src/main/java/dev/fhirproof/Proof.java) runs [the Java checker](src/main/java/dev/fhirproof/Prescription.java) and exports [the examples and their results](site/data/lab.json). The public site is static. It verifies the samples against [the browser checker](site/prescription.mjs) before showing them. Edits stay in the tab. Locally, POST a synthetic order to `/api/prescription` for a fresh Java result.
+Passing the structural checks alone never triggers delivery. No prescription travels anywhere. [Spring Boot](src/main/java/dev/fhirproof/Proof.java) runs [the Java checker](src/main/java/dev/fhirproof/Prescription.java) and exports [the examples and their results](site/data/lab.json). The public site is static. It verifies the samples against [the browser checker](site/prescription.mjs) before showing them. Edits stay in the tab. Locally, POST a synthetic order to `/api/prescription` for a fresh Java result.
 
 In an R4 resource, [Reference.type](https://hl7.org/fhir/R4/references.html#type) takes the resource code, such as `Patient`. The absolute StructureDefinition URL fails both checks. The separate `reference` field can still contain an absolute FHIR URL.
 
@@ -24,13 +34,11 @@ Green requires a readable Patient or Group reference and a simple order with a t
 
 ## What the model contributes
 
-At **Whose prescription is it?**, the clerk lists Creek first and Frost second. The prescriber confirmed “the first one.” Choose a chart or ask to see Claude's recorded answer. I underlined clues in the notes. The gold highlight shows the exact ID in Claude's reply. **Apply to sample** replaces the sample subject. **See the JSON** selects the new ID. Undo restores the previous sample.
+At the counter, the clerk withdrew the Glade chart. The context rule picks it anyway. Claude abstained. Open any numbered note to compare the rule and the recording. A cross marks a rule miss. I underlined clues in the notes. Gold marks Claude’s choice on the pad. No suggestion can change a pasted record. The model makes no conformance decisions.
 
-[Spring AI](src/main/java/dev/fhirproof/Corrections.java) asks Claude to select a chart or abstain. Java checks that each proposed ID appears in its own note. The browser requires a match with the frozen key before offering a change. No suggestion can change a pasted record. The model makes no conformance decisions.
+**Write a note** runs the [context rule](site/context.mjs) on your own fictional text in the browser. Use IDs like `Patient/fern`. Start with the selected note or a blank page. There's no key or model call for your text, and the rule can't write to the prescription.
 
-Open any numbered note to compare the rule and the recording. A cross marks a rule miss. Try the next note after Creek. The clerk withdrew the Glade chart, but the rule still picks it. **Write a note** runs the [context rule](site/context.mjs) on your own fictional text in the browser. Use IDs like `Patient/fern`. Start with the selected note or a blank page. There's no key or model call for your text, and the rule can't write to the prescription.
-
-In the editor, **Try a bad status** sets the status to `ready`. Follow the finding to the R4 codes and replace it with `active`. Copy either version for a regression test. Reset restores the original name-only sample.
+In the editor, **Try a bad status** sets the status to `ready`. Follow the finding to the R4 codes and replace it with `active`. Copy either version for a regression test. Reset restores the Group sample.
 
 | Fictional notes | Claude Sonnet 5.5 | Context rule | Always abstain |
 | --- | ---: | ---: | ---: |

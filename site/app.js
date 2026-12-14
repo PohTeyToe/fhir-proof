@@ -42,7 +42,7 @@ function review(testRef) {
   const set = lab.original.notes.includes(row) ? lab.original : lab.heldout
   source.textContent = testRef ? 'Test proposal ↗' : 'Claude · recording ↗'
   source.href = 'https://github.com/PohTeyToe/fhir-proof/blob/main/' + (testRef
-    ? 'src/test/java/dev/fhirproof/PrescriptionTest.java' : 'bench/' + set.transcript)
+    ? 'src/test/java/dev/fhirproof/PrescriptionTest.java#L53-L65' : 'bench/' + set.transcript)
   el('proposal').textContent = name
   el('idCheck').dataset.state = found ? 'pass' : 'fail'
   el('idCheck').querySelector('b').textContent = found ? 'In note' : 'ID absent'
