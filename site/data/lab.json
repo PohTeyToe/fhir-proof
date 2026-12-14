@@ -1,0 +1,152 @@
+{
+  "matched" : {
+    "literal" : 4,
+    "model" : 12
+  },
+  "model" : "claude-sonnet-5-5",
+  "notes" : [ {
+    "note" : "Route this example to Patient/maple. The group code was an import error.",
+    "literal" : "Patient/maple",
+    "suggestion" : {
+      "reference" : "Patient/maple",
+      "reason" : "Note explicitly routes the order to maple."
+    }
+  }, {
+    "note" : "Patient/pine is the parent. The order belongs to Patient/birch.",
+    "literal" : null,
+    "suggestion" : {
+      "reference" : "Patient/birch",
+      "reason" : "Order belongs to birch; pine is the parent."
+    }
+  }, {
+    "note" : "Keep Patient/ash on the order. Patient/elm is the pickup contact.",
+    "literal" : null,
+    "suggestion" : {
+      "reference" : "Patient/ash",
+      "reason" : "Ash kept on order; elm is only pickup contact."
+    }
+  }, {
+    "note" : "Wrong chart: Patient/willow. Waiting for the correct identifier.",
+    "literal" : "Patient/willow",
+    "suggestion" : {
+      "reference" : null,
+      "reason" : "Willow is the wrong chart; correct identifier pending."
+    }
+  }, {
+    "note" : "Two matches left after the merge, Patient/peach and Patient/plum. Neither has been confirmed.",
+    "literal" : null,
+    "suggestion" : {
+      "reference" : null,
+      "reason" : "Two candidates remain; neither confirmed."
+    }
+  }, {
+    "note" : "Remove Patient/cedar from consideration. We verified the chart for Patient/oak.",
+    "literal" : null,
+    "suggestion" : {
+      "reference" : "Patient/oak",
+      "reason" : "Oak's chart was verified; cedar was removed."
+    }
+  }, {
+    "note" : "The earlier message naming Patient/iris was withdrawn. Leave this unassigned.",
+    "literal" : "Patient/iris",
+    "suggestion" : {
+      "reference" : null,
+      "reason" : "Iris naming was withdrawn; order left unassigned."
+    }
+  }, {
+    "note" : "Patient/fern, confirmed twice as Patient/fern.",
+    "literal" : "Patient/fern",
+    "suggestion" : {
+      "reference" : "Patient/fern",
+      "reason" : "Fern confirmed twice."
+    }
+  }, {
+    "note" : "Patient/sage will collect it for Patient/mint, the intended recipient.",
+    "literal" : null,
+    "suggestion" : {
+      "reference" : "Patient/mint",
+      "reason" : "Mint is the intended recipient; sage only collects."
+    }
+  }, {
+    "note" : "Both charts share a last name. It is for Patient/lily, despite what the slip for Patient/rose says.",
+    "literal" : null,
+    "suggestion" : {
+      "reference" : "Patient/lily",
+      "reason" : "Note states it is for lily, overriding rose slip."
+    }
+  }, {
+    "note" : "The chart could be Patient/fig. Please wait for confirmation before assigning.",
+    "literal" : "Patient/fig",
+    "suggestion" : {
+      "reference" : null,
+      "reason" : "Fig is only possible; confirmation is pending."
+    }
+  }, {
+    "note" : "The practice only sent a family identifier. Ask for an individual chart.",
+    "literal" : null,
+    "suggestion" : {
+      "reference" : null,
+      "reason" : "Only a family identifier was sent; no individual."
+    }
+  } ],
+  "samples" : {
+    "Group" : {
+      "record" : {
+        "resourceType" : "MedicationRequest",
+        "status" : "active",
+        "intent" : "order",
+        "medicationCodeableConcept" : {
+          "text" : "Example tablet"
+        },
+        "subject" : {
+          "reference" : "Group/demo"
+        }
+      },
+      "result" : {
+        "r4" : "pass",
+        "ca" : "fail",
+        "issues" : [ {
+          "field" : "subject",
+          "rule" : "canada"
+        } ]
+      }
+    },
+    "Missing" : {
+      "record" : {
+        "resourceType" : "MedicationRequest",
+        "status" : "active",
+        "intent" : "order",
+        "medicationCodeableConcept" : {
+          "text" : "Example tablet"
+        }
+      },
+      "result" : {
+        "r4" : "fail",
+        "ca" : "fail",
+        "issues" : [ {
+          "field" : "subject",
+          "rule" : "required"
+        } ]
+      }
+    },
+    "Patient" : {
+      "record" : {
+        "resourceType" : "MedicationRequest",
+        "status" : "active",
+        "intent" : "order",
+        "medicationCodeableConcept" : {
+          "text" : "Example tablet"
+        },
+        "subject" : {
+          "reference" : "Patient/demo"
+        }
+      },
+      "result" : {
+        "r4" : "pass",
+        "ca" : "pass",
+        "issues" : [ ]
+      }
+    }
+  },
+  "transcript" : "transcript-1797229688291.json"
+}

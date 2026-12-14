@@ -1,0 +1,45 @@
+package dev.fhirproof;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import static dev.fhirproof.Catalog.JSON;
+
+class PrescriptionTest {
+    private final Prescription checker = new Prescription(new Audit(Catalog.read(), Proof.DATA.resolve("plan.json")).inspector);
+    PrescriptionTest() throws Exception {}
+
+    private Prescription.Result check(String subject) {
+        return checker.check(JSON.readTree("""
+            {"resourceType":"MedicationRequest", "status":"active", "intent":"order",
+             "medicationReference":{"reference":"Medication/x"},"subject":%s}
+            """.formatted(subject)));
+    }
+
+    @Test void separatesTheProfileFromTheBase() {
+        var group = check("""
+            {"reference":"https://demo.invalid/fhir/Group/unit/_history/v"}""");
+        assertEquals("pass", group.r4());
+        assertEquals("fail", group.ca());
+        assertEquals(List.of(new Prescription.Issue("subject","canada")), group.issues());
+        assertEquals("pass", check("{\"reference\":\"Patient/a\"}").ca());
+        assertEquals("fail", check("{\"reference\":\"Practitioner/x\"}").r4());
+        assertEquals("fail", check("{\"reference\":\"Patient/a\",\"type\":\"Group\"}").r4());
+        assertEquals("unknown", check("{\"reference\":\"#pat\"}").ca());
+        assertEquals("unknown", check("{\"display\":\"test\"}").r4());
+        assertEquals("fail", check("{\"reference\":true}").r4());
+        assertEquals("fail", check("null").r4());
+        assertThrows(IllegalArgumentException.class, () -> checker.check(JSON.readTree("{}")));
+    }
+
+    @Test void rejectsAnInventedChoiceAndDoesNotSendTheKey() {
+        var cases = new Corrections.Example[] {new Corrections.Example("Patient/p is the contact.", "secret")};
+        String prompt = Corrections.prompt(cases);
+        assertFalse(prompt.contains("secret"));
+        var fabricated = new Corrections.Transcript("test", Planner.SYSTEM, prompt,
+            "[{\"reference\":\"Patient/q\",\"reason\":\"A guess\"}]");
+        assertThrows(IllegalArgumentException.class, () -> Corrections.verify(fabricated, cases));
+        assertEquals("Patient/p", Corrections.literal("Patient/p or Patient/p."));
+        assertNull(Corrections.literal("Patient/p or Patient/q."));
+    }
+}

@@ -14,6 +14,7 @@ import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 
 class Planner {
+    static final String SYSTEM = "Return the requested JSON document only.";
     static String prompt(Catalog catalog, Set<String> scope) {
         return """
             Design an executable conformance plan for a read-only FHIR R4 search service.
@@ -97,7 +98,7 @@ class Planner {
             try {
                 var command = new ProcessBuilder("claude", "--print", "--model", model,
                     "--effort", "high", "--tools", "", "--strict-mcp-config", "--no-session-persistence",
-                    "--setting-sources", "user", "--disable-slash-commands", "--system-prompt", "Return the requested JSON document only.");
+                    "--setting-sources", "user", "--disable-slash-commands", "--system-prompt", SYSTEM);
                 command.environment().remove("ANTHROPIC_API_KEY");
                 process = command.directory(dir.toFile()).redirectError(ProcessBuilder.Redirect.INHERIT)
                     .redirectOutput(result.toFile()).start();

@@ -35,6 +35,15 @@ public class Proof {
         return args -> {
             String mode = env.getProperty("mode", "serve");
             if (mode.equals("serve")) return;
+            if (mode.equals("lab")) {
+                var audit = new Audit(catalog, DATA.resolve("plan.json"));
+                new Prescription(audit.inspector).export(Path.of(env.getRequiredProperty("transcript")));
+                return;
+            }
+            if (mode.equals("notes")) {
+                Corrections.recordRun(env.getProperty("MODEL", "claude-sonnet-5-5"));
+                return;
+            }
             if (!Set.of("plan", "planted", "clean", "public").contains(mode))
                 throw new IllegalArgumentException("Unknown mode");
             var wire = new Wire(mode.equals("public"), env.getProperty("FIXTURE_PORT", Integer.class, 0));
@@ -54,9 +63,20 @@ public class Proof {
     @org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication
     static class LocalApi {
         private final Inspector inspector;
+        private final Prescription prescription;
 
         LocalApi(Catalog catalog) throws Exception {
             inspector = new Audit(catalog, DATA.resolve("plan.json")).inspector;
+            prescription = new Prescription(inspector);
+        }
+
+        @PostMapping("/api/prescription")
+        Prescription.Result prescription(@RequestBody JsonNode resource) {
+            try {
+                return prescription.check(resource);
+            } catch (IllegalArgumentException e) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Expected MedicationRequest");
+            }
         }
 
         @PostMapping("/api/check")
