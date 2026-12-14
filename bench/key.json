@@ -1,0 +1,72 @@
+{
+  "MedicationRequest": [
+    ["subject", "required", {"subject": null}],
+    ["medication[x]", "choice", {"medicationReference": {"reference": "Medication/example"}}],
+    ["status", "binding", {"status": "approved"}],
+    ["doNotPerform", "shape", {"doNotPerform": "false"}],
+    ["intent", "required", {"intent": null}]
+  ],
+  "MedicationDispense": [
+    ["status", "binding", {"status": "ready"}],
+    ["medication[x]", "required", {"medicationCodeableConcept": null}],
+    ["performer", "shape", {"performer": {"actor": {"reference": "Practitioner/example"}}}],
+    ["medication[x]", "choice", {"medicationReference": {"reference": "Medication/example"}}],
+    ["quantity", "shape", {"quantity": [{"value": 10}]}]
+  ],
+  "MedicationAdministration": [
+    ["effective[x]", "choice", {"effectivePeriod": {"start": "2025-03-01"}}],
+    ["status", "binding", {"status": "given"}],
+    ["subject", "required", {"subject": null}],
+    ["medication[x]", "required", {"medicationReference": null}],
+    ["performer", "shape", {"performer": {"actor": {"reference": "Practitioner/example"}}}]
+  ],
+  "MedicationStatement": [
+    ["subject", "required", {"subject": null}],
+    ["effective[x]", "choice", {"effectivePeriod": {"start": "2025-03-01"}}],
+    ["dosage", "shape", {"dosage": {"text":"Fictional instruction"}}],
+    ["status", "binding", {"status": "draft"}],
+    ["medication[x]", "required", {"medicationCodeableConcept": null}]
+  ],
+  "Observation": [
+    ["value[x]", "choice", {"valueBoolean": true}],
+    ["category", "shape", {"category": {"text": "Example category"}}],
+    ["effective[x]", "choice", {"effectivePeriod": {"start": "2025-03-01"}}],
+    ["status", "binding", {"status": "verified"}],
+    ["code", "required", {"code": null}]
+  ],
+  "Immunization": [
+    ["status", "binding", {"status": "in-progress"}],
+    ["primarySource", "shape", {"primarySource": "yes"}],
+    ["patient", "required", {"patient": null}],
+    ["occurrence[x]", "choice", {"occurrenceString": "Spring"}],
+    ["vaccineCode", "required", {"vaccineCode": null}]
+  ],
+  "AllergyIntolerance": [
+    ["category", "binding", {"category": ["medicine"]}],
+    ["type", "binding", {"type": "sensitivity"}],
+    ["criticality", "binding", {"criticality": "medium"}],
+    ["patient", "required", {"patient": null}],
+    ["reaction", "shape", {"reaction": {"manifestation": [{"text":"Example reaction"}]}}]
+  ],
+  "ServiceRequest": [
+    ["priority", "binding", {"priority": "immediate"}],
+    ["subject", "required", {"subject": null}],
+    ["asNeeded[x]", "choice", {"asNeededCodeableConcept": {"text": "Example condition"}}],
+    ["intent", "binding", {"intent": "active"}],
+    ["doNotPerform", "shape", {"doNotPerform": 0}]
+  ],
+  "Procedure": [
+    ["code", "shape", {"code": [{"text": "Example procedure"}]}],
+    ["status", "binding", {"status": "finished"}],
+    ["performed[x]", "choice", {"performedString": "Morning"}],
+    ["performer", "shape", {"performer": {"actor": {"reference": "Practitioner/example"}}}],
+    ["subject", "required", {"subject": null}]
+  ],
+  "DiagnosticReport": [
+    ["conclusion", "shape", {"conclusion": ["Synthetic report"]}],
+    ["effective[x]", "choice", {"effectivePeriod": {"start": "2025-03-01"}}],
+    ["code", "required", {"code": null}],
+    ["result", "shape", {"result": {"reference": "Observation/example"}}],
+    ["status", "binding", {"status": "complete"}]
+  ]
+}

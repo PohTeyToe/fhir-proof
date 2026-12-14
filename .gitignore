@@ -1,0 +1,11 @@
+target/
+.vercel/
+.env*
+!.env.example
+__pycache__/
+*.log
+*.zip
+.idea/
+.vscode/
+.DS_Store
+site/.vercel/
