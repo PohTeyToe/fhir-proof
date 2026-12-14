@@ -1,0 +1,67 @@
+
+----------------------------------------------------------------------------------
+package/cafex-server.json 10:32:27
+[1, 2] CapabilityStatement: Warning - Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
+[29, 6] CapabilityStatement.jurisdiction[0].coding[0].system: Warning - A definition for CodeSystem 'urn:iso:std:iso:3166' could not be found, so the code cannot be validated
+[29, 6] CapabilityStatement.jurisdiction[0].coding[0].system: Warning - A definition for CodeSystem 'urn:iso:std:iso:3166' version 'null' could not be found, so the code cannot be validated. Valid versions: 1.0.0 or 1.0.1
+[2500, 113] CapabilityStatement.rest[0].resource[12].searchParam[6].definition: Information - A definition could not be found for Canonical URL 'http://fhir.infoway-inforoute.ca/io/cafex/SearchParameter/cafex-patient-identifier'
+
+
+----------------------------------------------------------------------------------
+package/cafex-patient-family.json 10:32:27
+[1, 2] SearchParameter: Error - SearchParameter.status: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/SearchParameter|4.0.1)
+[1, 2] SearchParameter: Warning - Constraint failed: dom-6: 'A resource should have narrative for robust management' at family (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
+
+
+----------------------------------------------------------------------------------
+package/cafex-patient-given.json 10:32:27
+[1, 2] SearchParameter: Error - SearchParameter.status: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/SearchParameter|4.0.1)
+[1, 2] SearchParameter: Warning - Constraint failed: dom-6: 'A resource should have narrative for robust management' at given (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
+
+
+----------------------------------------------------------------------------------
+package/cafex-patient-name.json 10:32:27
+[1, 2] SearchParameter: Error - SearchParameter.status: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/SearchParameter|4.0.1)
+[1, 2] SearchParameter: Warning - Constraint failed: dom-6: 'A resource should have narrative for robust management' at name (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
+
+
+----------------------------------------------------------------------------------
+package/cafex-practitioner-name.json 10:32:27
+[1, 2] SearchParameter: Error - SearchParameter.status: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/SearchParameter|4.0.1)
+[1, 2] SearchParameter: Warning - Constraint failed: dom-6: 'A resource should have narrative for robust management' at name (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
+
+
+----------------------------------------------------------------------------------
+package/cafex-bundle-composition-author.json 10:32:27
+[1, 2] SearchParameter: Warning - Constraint failed: dom-6: 'A resource should have narrative for robust management' at composition (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
+
+
+----------------------------------------------------------------------------------
+package/cafex-bundle-composition-category.json 10:32:27
+[1, 2] SearchParameter: Warning - Constraint failed: dom-6: 'A resource should have narrative for robust management' at composition (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
+
+
+----------------------------------------------------------------------------------
+package/cafex-bundle-composition-date.json 10:32:27
+[1, 2] SearchParameter: Warning - Constraint failed: dom-6: 'A resource should have narrative for robust management' at composition (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
+
+
+----------------------------------------------------------------------------------
+package/cafex-bundle-composition-patient-identifier.json 10:32:27
+[1, 2] SearchParameter: Warning - Constraint failed: dom-6: 'A resource should have narrative for robust management' at composition (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
+
+
+----------------------------------------------------------------------------------
+package/cafex-bundle-composition-patient.json 10:32:27
+[1, 2] SearchParameter: Warning - Constraint failed: dom-6: 'A resource should have narrative for robust management' at composition (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
+
+
+----------------------------------------------------------------------------------
+package/cafex-bundle-composition-status.json 10:32:27
+[1, 2] SearchParameter: Warning - Constraint failed: dom-6: 'A resource should have narrative for robust management' at composition (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
+
+
+----------------------------------------------------------------------------------
+package/cafex-bundle-composition-type.json 10:32:27
+[1, 2] SearchParameter: Warning - Constraint failed: dom-6: 'A resource should have narrative for robust management' at composition (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)
+
