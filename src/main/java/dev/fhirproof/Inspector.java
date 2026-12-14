@@ -6,7 +6,7 @@ import tools.jackson.databind.JsonNode;
 class Inspector {
     static final String R4 = "https://hl7.org/fhir/R4/";
     record Finding(String resource, String id, String field, Plan.Rule rule, String expected,
-                   String clause, String definition, Collection<String> properties) {}
+                   String clause, String definition, List<String> properties) {}
     record Evaluation(int checks, List<Finding> findings) {}
 
     private final Catalog catalog;
@@ -41,9 +41,9 @@ class Inspector {
                     case shape -> wrongShape(record, spec, properties, present);
                 };
                 if (problem != null) {
-                    String clause = R4 + type.toLowerCase(Locale.ROOT) + "-definitions.html#" + type + "." + field;
+                    String clause = R4 + type.toLowerCase(Locale.ROOT) + "-definitions.html#" + type + "." + field.replace("[x]", "_x_");
                     findings.add(new Finding(type, record.path("id").asString(""), field, rule,
-                        problem, clause, spec.describe(), properties.keySet()));
+                        problem, clause, spec.describe(), List.copyOf(properties.keySet())));
                 }
             }
         }

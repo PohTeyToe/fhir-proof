@@ -39,7 +39,10 @@ def grade(report, planted):
             assert canonical(actual) == canonical([r for r, _ in records(kind, planted)])
             seen.append(kind)
         for f in exchange["findings"]:
-            assert f["clause"].startswith("https://hl7.org/fhir/R4/") and f["expected"]
+            lower = f["resource"].lower()
+            fragment = f["resource"] + "." + f["field"].replace("[x]", "_x_")
+            assert f["clause"] == f"https://hl7.org/fhir/R4/{lower}-definitions.html#{fragment}"
+            assert f["expected"]
             hits[(f["resource"], f["id"], f["field"], f["rule"])] += 1
     assert sorted(seen) == sorted(KEY), "Skipped or duplicated a search"
     assert len(report["exchanges"]) == len(KEY) + 1

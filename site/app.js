@@ -38,7 +38,7 @@ function firstIssue(index) {
 }
 const nameFor = x => x.request.slice(5).split('?')[0]
 const typeFor = x => nameFor(x) === 'metadata' ? 'CapabilityStatement' : nameFor(x)
-const clause = (type, field) => `https://hl7.org/fhir/R4/${type.toLowerCase()}-definitions.html#${type}.${field}`
+const clause = (type, field) => `https://hl7.org/fhir/R4/${type.toLowerCase()}-definitions.html#${type}.${field.replace('[x]', '_x_')}`
 
 async function recording(name) {
   const result = await load(name)
@@ -119,7 +119,7 @@ function evidence(x, record, issue) {
       <div class="codebar"><span>${isEnvelope ? 'Response' : 'Response · entry ' + (column + 1) + ' of ' + x.data.entry.length} ${!row ? '· excerpt' : ''}</span>
       ${!isEnvelope ? `<button id="compare">${target === 'planted' ? 'Show clean copy' : 'Show test copy'} ⇄</button>` : ''}</div>
       <pre class="code" tabindex="0">${isEnvelope ? esc(detail) : renderCode(record, issue)}</pre>
-      <details id="wire"><summary>Full request and response</summary><pre tabindex="0"></pre></details>
+      <details id="wire"><summary>Request and raw response body</summary><pre tabindex="0"></pre></details>
     </div>`
 }
 
@@ -129,6 +129,7 @@ function showWire() {
   const x = active()
   d.querySelector('pre').textContent = `GET ${run().base}${x.request.slice(4)}
 Accept: ${run().accept}
+User-Agent: FHIR-Proof/1.0 (read-only R4 demo)
 
 HTTP ${x.status}
 Content-Type: ${x.contentType}
