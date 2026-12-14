@@ -10,11 +10,11 @@ let data, lab, record, sample, before, noteSet, noteIndex
 
 const stories = {
   Name: ['A name alone leaves', 'the chart ', 'unverified.',
-    'I tried the Patient line on Venuiti’s slip with a made-up name. Choose Patient to add a chart link.'],
+    'Venuiti’s slip shows a name. I used a fictional one here. Choose Patient to add a chart link.'],
   Patient: ['One chart link', 'clears ', 'both checks.',
     'This order points to one Patient. Both R4 and the Canadian draft allow that type of reference.'],
   Group: ['A group passes R4', 'but ', 'fails the draft.',
-    'FHIR allows a prescription for a group. The Canadian Baseline draft limits the subject to a Patient.'],
+    'R4 allows a group. The Canadian Baseline draft requires a Patient, so the gate stays shut.'],
   Missing: ['No subject means', 'the order ', 'stops.',
     'Both checks require a subject. Choose Patient to restore the link to an individual chart.'],
   Custom: ['Your prescription,', 'checked ', 'locally.',
@@ -136,9 +136,14 @@ function draw(result, error = '') {
   el('details').replaceChildren()
   if (error) el('details').append(node('p',error))
   else {
-    if (r4 === 'unknown' && nameOnly) el('details').append(node('p',
-      'The display name tells a reader who the order is for. These checks need a literal link such as Patient/demo to identify the resource type. A name alone stays unverified.'))
-    else if (r4 === 'unknown') el('details').append(node('p',
+    if (r4 === 'unknown' && nameOnly) {
+      const display = node('a','FHIR display text ↗')
+      display.href = 'https://hl7.org/fhir/R4/references-definitions.html#Reference.display'
+      display.target = '_blank'
+      display.rel = 'noreferrer'
+      el('details').append(node('p',
+        'A name is display text. These checks need a literal link such as Patient/demo to identify the resource type. A name alone stays unverified.'), display)
+    } else if (r4 === 'unknown') el('details').append(node('p',
       'Unverified. Use a literal subject such as Patient/demo and a text-only medicine or Medication reference. Extra fields and unresolved references can’t receive a pass.'))
     issues.forEach((issue,i) => evidence(issue, i === 0))
     if (!issues.some(i => i.field === 'subject' && i.rule !== 'canada')) evidence({field:'subject',rule:'info'},!issues.length)

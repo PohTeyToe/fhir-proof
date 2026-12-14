@@ -36,10 +36,10 @@ em:after{content:'';position:absolute;left:0;right:1%;bottom:-11px;height:11px;b
 .intro{position:relative;pointer-events:none;padding-block:clamp(35px,3.5vw,62px)}
 .intro h1,.intro .gates,.intro small,.artifact,.lede{width:fit-content;pointer-events:auto}
 .artifact{font-size:15px;letter-spacing:-.015em;border-bottom:1px solid #1264a959;padding-bottom:3px}
-.artifact span{font-family:var(--mono);font-weight:500}
+.artifact span{font-family:var(--mono);font-weight:500;margin-left:3px}
 .lede{max-width:min(42%,470px);font-size:17px;line-height:1.5;margin-bottom:24px}
 .intro .choices{pointer-events:auto}
-.scene{position:absolute;inset:0 0 0 auto;width:min(67%,1060px);background:url(lake.svg) center/100% 100% no-repeat;z-index:-1}
+.scene{position:absolute;inset:0 0 0 auto;overflow:hidden;width:min(67%,1060px);background:url(lake.svg) center/100% 100% no-repeat;z-index:-1}
 .scene:after,.scene:before{content:'';position:absolute;inset:0;pointer-events:none}
 .scene:before{z-index:2;background:linear-gradient(90deg,#f7f7eb 1%,#f7f7ebbf 13%,transparent 32%)}
 .scene:after{opacity:.13;background:url(grain.svg);mix-blend-mode:soft-light;z-index:3}
@@ -165,6 +165,7 @@ footer a{color:inherit;text-decoration:underline}
   .bar button{padding-inline:8px}
 }
 @media(min-width:741px) and (max-width:950px){
+  .scene:before{background:linear-gradient(90deg,#f7f7eb 2%,#f7f7ebde 18%,transparent 34%)}
   #flight{width:40%;left:23%;top:31%}
   h1{font-size:3.95vw}
   .gate>div{font-size:21px}
@@ -192,7 +193,7 @@ footer a{color:inherit;text-decoration:underline}
   .wrap{width:calc(100% - 36px)}
   .intro{padding:19px 0 0}
   .artifact{font-size:13px}
-  .lede{font-size:15px;max-width:450px;margin-bottom:15px;line-height:1.43}
+  .lede{font-size:15px;max-width:450px;margin-bottom:15px;line-height:1.43;min-height:2.86em}
   .scene{position:relative;width:100%;height:auto;aspect-ratio:1.8;margin-top:-6px}
   .scene:before{background:linear-gradient(180deg,#f7f7eb,transparent 30%)}
   #flight{left:8%;top:15%;width:50%}

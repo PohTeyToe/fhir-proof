@@ -30,7 +30,7 @@ async function changed(page, a, b) {
 }
 
 async function exercise(browser, width, height) {
-  const page = await browser.newPage({viewport:{width,height}, reducedMotion:'no-preference'})
+  const page = await browser.newPage({viewport:{width,height}})
   page.setDefaultTimeout(8000)
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
@@ -42,6 +42,7 @@ async function exercise(browser, width, height) {
     await click('.choices [value="' + value + '"]')
     assert.equal(await text('#summary'), summary)
     assert.equal(await text('#shopState'), sign)
+    assert.equal((await text('h1')).includes('unverified'), value === 'Name')
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
   await page.goto(url)
@@ -70,6 +71,7 @@ async function exercise(browser, width, height) {
   assert.equal(await text('#motion'), 'Play')
   await click('#motion')
   await sample('Group', 'R4 Pass · CA Fail', 'On hold')
+  assert.ok(Math.abs((await q('#scene').boundingBox()).y - clip.y) < 1, 'Keep the scene still when switching')
   await page.waitForTimeout(1850)
   assert.ok(await q('#letter').evaluate(el => el.getBoundingClientRect().width > 15))
   await frame('hold')

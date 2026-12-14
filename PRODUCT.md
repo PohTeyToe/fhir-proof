@@ -14,8 +14,8 @@ A developer testing an e-prescribing integration can find out why a prescription
 
 ## Follow the prescription
 
-1. Read "FHIR allows groups. This pharmacy needs a patient." The linked [R4 subject definition](https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.subject) and [Canadian draft](https://github.com/HL7-Canada/ca-baseline/blob/c3c630dc1c94e5c0d002cd123d2e4afabb101ae6/input/resources/structuredefinition-profile-medicationrequest.json#L113-L119) supply that finding.
-2. Watch a blue jay carry the order toward a fictional lakeside pharmacy that checks the draft profile. Use Patient, Group or Missing to change the subject and the result at once.
+1. Start with the visible Patient line on [Venuiti’s sample slip](https://venuitihealth.com/eprescribing/#e-prescribing-canada). In our synthetic record a name alone leaves the reference type unverified.
+2. Watch a blue jay carry the order toward a fictional lakeside pharmacy. Compare Patient, Group and Missing against the [R4 subject definition](https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.subject) and the [Canadian draft](https://github.com/HL7-Canada/ca-baseline/blob/c3c630dc1c94e5c0d002cd123d2e4afabb101ae6/input/resources/structuredefinition-profile-medicationrequest.json#L113-L119).
 3. Paste a synthetic order. Read the rule beside the broken field. Edit the order and copy the result.
 4. Decide whose chart the clerk meant. Compare your reading with the frozen answer, then inspect and try the recorded suggestion.
 

@@ -1,14 +1,22 @@
 # Rx Relay
 
-[Try the prescription checker](https://fhir-proof.vercel.app/). Change Group to Patient, then remove the subject. Paste a made-up MedicationRequest, edit a field and follow the failed rule to the spec. Never paste real patient information.
+[Try the prescription checker](https://fhir-proof.vercel.app/). Start with the name on the slip. Choose Patient, then Group, then Missing. Paste a made-up MedicationRequest, edit a field and follow the failed rule to the spec. Never paste real patient information.
 
 I built this from the [AI + Java Developer posting](https://devstaff.ca/job-openings/) with AI agents as my dev team. Venuiti and DevStaff weren't involved.
+
+## What the slip can tell us
+
+[Venuiti’s public ePrescription example](https://venuitihealth.com/eprescribing/#e-prescribing-canada) shows e-Rx #A4-90217 with a name on the Patient line. Venuiti describes [structured delivery to a pharmacy](https://venuitihealth.com/eprescribing/#patient-safety), [Canada Health Infoway standards](https://venuitihealth.com/eprescribing/#canadian-health-standards) and [side-by-side conformance testing](https://venuitihealth.com/conformance-tooling/). That gave me a test case. Can the checker tell what kind of chart the prescription points to from the visible line alone?
+
+I used the sample number as a local fixture ID and represented the line as `subject.display` with a fictional name. I chose the other fields myself. No reference appears in that input, so the checker reports **Unverified**. The slip is a public illustration. I have no access to Venuiti’s underlying message and did not test its product. No result here implies a defect or a requirement for Venuiti to use the Canadian draft.
 
 ## Why the prescription stops
 
 For MedicationRequest.subject, [FHIR R4](https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.subject) requires a single reference and allows Patient or Group. [HL7 Canada's draft](https://github.com/HL7-Canada/ca-baseline/blob/c3c630dc1c94e5c0d002cd123d2e4afabb101ae6/input/resources/structuredefinition-profile-medicationrequest.json#L113-L119) narrows the target to its Patient profile. A group clears the base check and fails that restriction. The draft is a test case. This demo makes no claim about any deployed pharmacy, national mandate or certification.
 
-The order, pharmacy and notes are fictional. The blue jay moves closer to the pharmacy when both checks pass. No prescription travels anywhere. [Spring Boot](src/main/java/dev/fhirproof/Proof.java) runs [the Java checker](src/main/java/dev/fhirproof/Prescription.java) and exports [the examples and their results](site/data/lab.json). The public site is static. It verifies the samples against [the browser checker](site/prescription.mjs) before showing them. Edits stay in the tab. Locally, POST a synthetic order to `/api/prescription` for a fresh Java result.
+The order, pharmacy and notes are fictional. When both checks pass, the crossing opens and the jay drops off the slip. No prescription travels anywhere. [Spring Boot](src/main/java/dev/fhirproof/Proof.java) runs [the Java checker](src/main/java/dev/fhirproof/Prescription.java) and exports [the examples and their results](site/data/lab.json). The public site is static. It verifies the samples against [the browser checker](site/prescription.mjs) before showing them. Edits stay in the tab. Locally, POST a synthetic order to `/api/prescription` for a fresh Java result.
+
+In an R4 resource, [Reference.type](https://hl7.org/fhir/R4/references.html#type) takes the resource code, such as `Patient`. The absolute StructureDefinition URL fails both checks. The separate `reference` field can still contain an absolute FHIR URL.
 
 A pass means the selected checks succeeded. The checker tests required fields, exclusive choices, top-level JSON shapes, closed status, intent and priority codes, and the subject's literal target type. Only that last target restriction changes for Canada. It does not fetch the Patient or validate its profile. It does not run a full FHIR validator or assess clinical safety.
 
@@ -18,7 +26,14 @@ Green requires a readable Patient or Group reference and a simple order with a t
 
 Answer **Whose prescription is it?** and open **Compare with AI**. The opening note shortens references to names. The comparison shows the exact note. A correct answer updates the sample only if it agrees with both the frozen key and the recorded suggestion. A clerk can mention a parent and a recipient in the same note. The [Spring AI client](src/main/java/dev/fhirproof/Corrections.java) asks Claude to select the intended chart or abstain. Java checks that every proposed reference occurs in its own note. You can inspect the change, apply it to the sample and undo it. No model decides conformance or processes visitor input.
 
-I froze the [notes and key](bench/notes.json) in [45bcd67](https://github.com/PohTeyToe/fhir-proof/commit/45bcd67) before inference. [One recorded call](bench/transcript-1797229688291.json) contains the system instruction, input without labels and raw answer. Claude Sonnet 5.5 matched **12 of 12** answers. A rule that picks the only distinct patient reference, abstaining otherwise, matched **4 of 12**. An exact match includes correctly abstaining. These are hand-written examples that stress ambiguity and negation. A stronger parser could close the gap. The original model-generated field plan added no checks, as documented below.
+| Fictional notes | Claude Sonnet 5.5 | Context rule | Always abstain |
+| --- | ---: | ---: | ---: |
+| [Original](bench/notes.json) · [transcript](bench/transcript-1797229688291.json) | 12/12 | 11/12 | 5/12 |
+| [Held out](bench/heldout.json) · [transcript](bench/transcript-1797232972652.json) | 12/12 | 8/12 | 5/12 |
+
+Each exact chart or correct abstention earns one point. The original [key](https://github.com/PohTeyToe/fhir-proof/commit/45bcd67) predates the recording, but I cannot rule out earlier tuning. I used the original notes to design the context rule. It looks for uncertainty, excludes contacts and rejected charts, prefers explicit directions, and requires one remaining choice.
+
+I [froze that rule](https://github.com/PohTeyToe/fhir-proof/commit/ad57c37) before writing the second set. I then [committed the held-out notes and key](https://github.com/PohTeyToe/fhir-proof/commit/0da30ee) and ran Claude **once** on that set with the same prompt. Each transcript contains the system instruction, notes without labels and raw answer. In one new note the prescriber confirmed the first of two charts. Claude chose the first and the rule abstained. The examples are small and hand-written. They cannot establish performance on real notes.
 
 ## Run the lab
 
@@ -28,15 +43,27 @@ Use JDK 21 or newer, Maven 3.9, Python 3.10+ and Node 22+. From the repository r
 python3 scripts/profile.py     # network, verify R4 release, definitions and pinned Canadian target
 python3 scripts/report.py --check  # check the field rows, code lists and cardinalities
 mvn -B -ntp package
-java -jar target/fhir-proof-1.0.0.jar --mode=lab --transcript=bench/transcript-1797229688291.json
+java -jar target/fhir-proof-1.0.0.jar --mode=lab   # replay both recordings and run the context rule
 node scripts/parity.mjs        # parse app.js, rescore the notes, check both sets of fixtures
 git diff --exit-code -- site/data
 java -jar target/fhir-proof-1.0.0.jar
 ```
 
-Open [localhost](http://127.0.0.1:8080). In another shell run `node scripts/prescription.mjs --api` to compare the browser results with the running Java service on all 25 cases. Set PROOF_PORT if Spring uses a different port. The commands use public specifications and synthetic records. The Canadian data comes from [HL7 Canada](https://github.com/HL7-Canada/ca-baseline/tree/c3c630dc1c94e5c0d002cd123d2e4afabb101ae6), pinned so later edits cannot silently change a verdict.
+Open [localhost](http://127.0.0.1:8080). In another shell run `node scripts/prescription.mjs --api` to compare the browser results with the running Java service. It checks the original 25 cases with the corrected URL expectation, the four displayed samples and five extra reference cases, 34 in all. Set PROOF_PORT if Spring uses a different port. The Canadian data comes from [HL7 Canada](https://github.com/HL7-Canada/ca-baseline/tree/c3c630dc1c94e5c0d002cd123d2e4afabb101ae6), pinned so later edits cannot silently change a verdict.
 
-To repeat inference with an existing signed-in Claude CLI subscription, run `java -jar target/fhir-proof-1.0.0.jar --mode=notes`. It writes a new timestamped transcript before validating the response. Pass the new file to the lab export command to replay it. The model may answer differently. The page never needs credentials.
+For a new recording with an existing signed-in Claude CLI subscription, run `java -jar target/fhir-proof-1.0.0.jar --mode=notes --set=notes` or use `--set=heldout`. The program writes a new timestamped transcript before validating the response. Add `--transcript=PATH` for the original or `--heldout=PATH` for the second set to the lab export command. New calls can give different answers.
+
+## Check the page in Chromium
+
+With Spring running, use the commands below in a second shell. If Playwright Core and its Chromium binary are already available, skip the install steps. Pass a preview URL after the script name to run the same checks there.
+
+```sh
+npm install --no-save --package-lock=false playwright-core@1.60.0
+npx playwright-core install chromium
+node scripts/browser.mjs
+```
+
+The script saves the scene at load and five seconds later in `target/` for 1440 × 900 and 390 × 844. It counts pixels whose summed absolute RGB difference exceeds 65. It requires over 4% change on arrival, continued movement and zero change on pause. It also clicks through the samples and corrections, edits JSON, checks for unwanted requests and verifies reduced motion.
 
 ## Original search benchmark
 
