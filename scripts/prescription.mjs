@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {check} from '../site/prescription.mjs'
+import {byContext, verifySet} from '../site/context.mjs'
 
 const read = path => JSON.parse(readFileSync(path))
 const data = file => read('site/data/' + file + '.json')
@@ -10,6 +11,7 @@ const spec = {
   profile:data('profile'), fields:data('fields').MedicationRequest
 }
 for (const [file, set] of [['notes', lab.original], ['heldout', lab.heldout]]) {
+  verifySet(set)
   const cases = read('bench/' + file + '.json')
   const run = read('bench/' + set.transcript)
   const replies = JSON.parse(run.output)
@@ -22,6 +24,7 @@ for (const [file, set] of [['notes', lab.original], ['heldout', lab.heldout]]) {
   for (const [i, {note, expected}] of cases.entries()) {
     const refs = new Set(note.match(/\bPatient\/[A-Za-z0-9-]+\b/g))
     const guess = set.notes[i].rule
+    assert.equal(byContext(note), guess, note)
     assert.deepEqual(set.notes[i], {note, expected, rule:guess, suggestion:replies[i]})
     for (const ref of [guess, replies[i].reference, expected]) assert.ok(ref === null || refs.has(ref))
     if (guess === expected) rule++
@@ -31,6 +34,13 @@ for (const [file, set] of [['notes', lab.original], ['heldout', lab.heldout]]) {
   assert.deepEqual(set.matched, {model,rule})
   console.log(file, cases.length, 'exact matches:', {model,rule,abstain})
 }
+
+const bad = structuredClone(lab.heldout)
+bad.notes[0].suggestion.reference = 'Patient/not-in-this-note'
+assert.throws(() => verifySet(bad), /Missing chart/)
+assert.equal(byContext('Patient/maple will collect it for Patient/fern.'), 'Patient/fern')
+assert.equal(byContext('Use Patient/maple?'), null)
+assert.equal(byContext('Assign the next available chart.'), null)
 
 const good = {...lab.samples.Patient.record}
 delete good.id // Keep the original fixtures independent of the new example slip.
