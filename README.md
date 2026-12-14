@@ -1,12 +1,44 @@
 # FHIR Proof
 
-[Replay the run](https://fhir-proof.vercel.app/) · [Model input](site/data/prompt.txt) · [Generated plan](site/data/plan.json) · [Answer key](bench/key.json)
+[Try the prescription checker](https://fhir-proof.vercel.app/). Change Group to Patient, then remove the subject. Paste a made-up MedicationRequest, edit a field and follow the failed rule to the spec. Never paste real patient information.
 
-A prescription came back with HTTP 200 and no subject. Which check should catch it? Open the highlighted record and compare it with the clean copy. Then edit the JSON and run the checks yourself.
+I built this from the [AI + Java Developer posting](https://devstaff.ca/job-openings/) with AI agents as my dev team. Venuiti and DevStaff weren't involved.
 
-I built this from the [AI + Java Developer posting](https://devstaff.ca/job-openings/) with AI agents as my dev team. Venuiti and DevStaff weren't involved. All fixture records are synthetic.
+## Why the prescription stops
 
-## What I measured
+For MedicationRequest.subject, [FHIR R4](https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.subject) requires a single reference and allows Patient or Group. [HL7 Canada's draft](https://github.com/HL7-Canada/ca-baseline/blob/c3c630dc1c94e5c0d002cd123d2e4afabb101ae6/input/resources/structuredefinition-profile-medicationrequest.json#L113-L119) narrows the target to its Patient profile. A group clears the base check and fails that restriction. The draft is a test case. This demo makes no claim about any deployed pharmacy, national mandate or certification.
+
+The clinic, order, pharmacy and notes are fictional. The animation illustrates the first failure. No prescription travels anywhere. [Spring Boot](src/main/java/dev/fhirproof/Proof.java) runs [the Java checker](src/main/java/dev/fhirproof/Prescription.java) and exports [the examples and their results](site/data/lab.json). The public site is static. It verifies the samples against [the browser checker](site/prescription.mjs) before showing them. Edits stay in the tab. Locally, POST a synthetic order to `/api/prescription` for a fresh Java result.
+
+A pass means the selected checks succeeded. The checker tests required fields, exclusive choices, top-level JSON shapes, closed status, intent and priority codes, and the subject's literal target type. Only that last target restriction changes for Canada. It does not fetch the Patient or validate its profile. It does not run a full FHIR validator or assess clinical safety.
+
+Green requires a readable Patient or Group reference and a simple order with a text-only medication or a literal Medication reference. Optional id and priority are supported. Unknown fields, additional structures and references we cannot interpret get **Unverified** unless a known failure already applies. A malformed paste clears the prior verdict. The subject buttons replace the whole subject with sample data. Reset replaces the whole record.
+
+## What the model contributes
+
+Open **Read correction note**. A clerk can mention a parent and a recipient in the same note. The [Spring AI client](src/main/java/dev/fhirproof/Corrections.java) asks Claude to select the intended chart or abstain. Java checks that every proposed reference occurs in its own note. You can inspect the change, apply it to the sample and undo it. No model decides conformance or processes visitor input.
+
+I froze the [notes and key](bench/notes.json) in [45bcd67](https://github.com/PohTeyToe/fhir-proof/commit/45bcd67) before inference. [One recorded call](bench/transcript-1797229688291.json) contains the system instruction, input without labels and raw answer. Claude Sonnet 5.5 matched **12 of 12** answers. A rule that picks the only distinct patient reference, abstaining otherwise, matched **4 of 12**. An exact match includes correctly abstaining. These are hand-written examples that stress ambiguity and negation. A stronger parser could close the gap. The original model-generated field plan added no checks, as documented below.
+
+## Run the lab
+
+Use JDK 21 or newer, Maven 3.9, Python 3.10+ and Node 22+. From the repository root, the following commands reproduce the page's data and counts without calling a model.
+
+```sh
+python3 scripts/profile.py     # network, verify R4 release, definitions and pinned Canadian target
+python3 scripts/report.py --check  # check the field rows, code lists and cardinalities
+mvn -B -ntp package
+java -jar target/fhir-proof-1.0.0.jar --mode=lab --transcript=bench/transcript-1797229688291.json
+node scripts/parity.mjs        # parse app.js, rescore the notes, check both sets of fixtures
+git diff --exit-code -- site/data
+java -jar target/fhir-proof-1.0.0.jar
+```
+
+Open [localhost](http://127.0.0.1:8080). In another shell run `node scripts/prescription.mjs --api` to compare the browser results with the running Java service on all 25 cases. Set PROOF_PORT if Spring uses a different port. The commands use public specifications and synthetic records. The Canadian data comes from [HL7 Canada](https://github.com/HL7-Canada/ca-baseline/tree/c3c630dc1c94e5c0d002cd123d2e4afabb101ae6), pinned so later edits cannot silently change a verdict.
+
+To repeat inference with an existing signed-in Claude CLI subscription, run `java -jar target/fhir-proof-1.0.0.jar --mode=notes`. It writes a new timestamped transcript before validating the response. Pass the new file to the lab export command to replay it. The model may answer differently. The page never needs credentials.
+
+## Original search benchmark
 
 | Target | GETs | Records | Checks run | Result |
 | --- | ---: | ---: | ---: | --- |
@@ -49,7 +81,7 @@ python3 scripts/run.py public
 python3 scripts/report.py
 ```
 
-The public run uses `_summary=count` and a synthetic `_id`. It refuses to save a count response containing entries. Only the CapabilityStatement and Bundle checks apply. The replay uses the original HTTP bodies and selected headers. Its animation uses illustrative timing. See `durationMs` in the recordings for measured request times.
+The public run uses `_summary=count` and a synthetic `_id`. It refuses to save a count response containing entries. Only the CapabilityStatement and Bundle checks apply. The files retain the original HTTP bodies and selected headers. See `durationMs` in the recordings for measured request times.
 
 ## Generate another plan
 
@@ -63,7 +95,7 @@ python3 scripts/run.py benchmark
 
 The CLI requires an existing subscription with access to the selected model. For a different provider, set `PROVIDER=anthropic` with `ANTHROPIC_API_KEY` or `PROVIDER=openai` with `OPENAI_API_KEY` in your environment. Set `MODEL` to an available chat model. API calls can incur charges. I tested those two clients against local HTTP doubles only.
 
-A new plan can change the result. Keep its reports together. The summary generator refuses mixed plan hashes. The published headline and method describe the original experiment.
+A new plan can change the result. Keep its reports together. The summary generator refuses mixed plan hashes. The table above describes the original experiment.
 
 ## Where the rules come from
 
@@ -72,6 +104,6 @@ A new plan can change the result. Keep its reports together. The summary generat
 3. [Plan](src/main/java/dev/fhirproof/Plan.java) rejects invented fields, unsupported rules and duplicate probes. The model cannot supply URLs, expected codes or executable code.
 4. [Inspector](src/main/java/dev/fhirproof/Inspector.java) checks mandatory fields, exclusive choices, closed code lists and JSON shape. [Audit](src/main/java/dev/fhirproof/Audit.java) ties each finding to the exchange and an HL7 clause. The browser runs [a small equivalent checker](site/validate.mjs) for edits. No edit leaves the tab.
 
-The demo covers first-page searches and top-level JSON only. It does not validate nested constraints, unknown elements, reference target types, FHIRPath invariants, profiles, all terminology, primitive lexical formats, clinical correctness or certification. Never paste real patient data.
+The original search benchmark covers first-page searches and top-level JSON only. It does not validate nested constraints, unknown elements, reference target types, FHIRPath invariants, profiles, all terminology, primitive lexical formats, clinical correctness or certification. Never paste real patient data.
 
 The static site lives in `site/`. HL7 publishes [FHIR R4 under CC0](https://hl7.org/fhir/R4/license.html). FHIR is a registered trademark of HL7 International. Local font licenses ship with [Manrope](site/fonts/manrope-LICENSE.txt) and [IBM Plex Mono](site/fonts/ibm-plex-mono-LICENSE.txt).
