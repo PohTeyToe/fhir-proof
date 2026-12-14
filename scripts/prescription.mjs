@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {check} from '../site/prescription.mjs'
-import {byContext, verifySet} from '../site/context.mjs'
+import {byContext, canApprove, inNote, verifySet} from '../site/context.mjs'
 
 const read = path => JSON.parse(readFileSync(path))
 const data = file => read('site/data/' + file + '.json')
@@ -34,6 +34,16 @@ for (const [file, set] of [['notes', lab.original], ['heldout', lab.heldout]]) {
   assert.deepEqual(set.matched, {model,rule})
   console.log(file, cases.length, 'exact matches:', {model,rule,abstain})
 }
+
+const callback = lab.heldout.notes[3]
+assert.deepEqual(callback.note.match(/Patient\/\w+/g), ['Patient/creek','Patient/frost'])
+assert.equal(callback.suggestion.reference, 'Patient/creek')
+assert.ok(canApprove(callback))
+for (const reference of ['Patient/frost', 'Patient/birch']) {
+  assert.equal(inNote(callback.note, reference), reference === 'Patient/frost')
+  assert.equal(canApprove({...callback, suggestion:{reference}}), false)
+}
+console.log('Held-out note 4: Creek matches the key. Frost appears but differs. Birch is absent.')
 
 const bad = structuredClone(lab.heldout)
 bad.notes[0].suggestion.reference = 'Patient/not-in-this-note'
