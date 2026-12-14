@@ -44,7 +44,7 @@ function render(data, version) {
   el('lookup').textContent = version + ' · ' + matches + ' of ' + pkg.paths.length + ' resource URLs in this package match'
 
   const identifier = el('identifierCheck')
-  identifier.querySelector('summary').textContent = 'Patient?identifier' + (required ? ' is required' : ' is optional')
+  identifier.querySelector('summary').textContent = 'Patient?identifier' + (required ? ' support is required' : ' support is optional')
   showFile(identifier,version,'cafex-server.json',pkg.identifier)
   const category = el('categoryCheck')
   category.querySelector('summary').textContent = 'DiagnosticReport category URL starts with ' + (typo ? 'hhttp://' : 'http://')
@@ -64,7 +64,7 @@ function render(data, version) {
     showFile(composition,version,p.file,p.lines)
     const resource = p.path.startsWith('Reference.') ? 'references' : 'composition'
     const definition = 'https://hl7.org/fhir/R4/' + resource + '-definitions.html#' + p.path
-    el('pathType').replaceChildren(link(definition,p.path), ' has type ', p.result, p.mismatch ? '. The search expects a Reference.' : '. This one matches.')
+    el('pathType').replaceChildren(link(definition,p.path), ' has type ', p.result, p.mismatch ? '. This result does not match the declared reference search type.' : '. This one matches.')
   })
   el('packageSource').href = 'https://packages.simplifier.net/ca.infoway.io.cafex/' + version
   el('rawReport').href = dataDir + version + '.txt'
