@@ -1,0 +1,14 @@
+[
+  {"note":"Confirmed by callback. Send the order to Patient/lake.","expected":"Patient/lake"},
+  {"note":"Patient/dune is the guardian. Patient/shore is the patient.","expected":"Patient/shore"},
+  {"note":"Two charts came across, Patient/grove and Patient/hill. Still no way to tell them apart.","expected":null},
+  {"note":"The transfer sheet listed Patient/creek first and Patient/frost second. The prescriber confirmed the first one.","expected":"Patient/creek"},
+  {"note":"Patient/glade was entered in error. Please leave the subject blank until we hear back.","expected":null},
+  {"note":"Replace Patient/pond with Patient/meadow on this prescription. The clinic signed off on that correction.","expected":"Patient/meadow"},
+  {"note":"The clinic sent a group number again. No individual chart on the slip.","expected":null},
+  {"note":"Use Patient/cove, not Patient/reef. Patient/reef will collect the parcel.","expected":"Patient/cove"},
+  {"note":"The only readable line says Patient/ridge. That line identifies whoever took the call. The recipient line is torn off.","expected":null},
+  {"note":"One chart throughout. Patient/delta on the original and Patient/delta on the signed correction.","expected":"Patient/delta"},
+  {"note":"The intake desk says Patient/cliff. The prescriber says Patient/bay. Hold off until they resolve the discrepancy.","expected":null},
+  {"note":"We checked Patient/marsh against Patient/brook. The order is for Patient/brook. Patient/marsh is a sibling.","expected":"Patient/brook"}
+]
